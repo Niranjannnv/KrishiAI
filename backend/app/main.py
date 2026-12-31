@@ -1,6 +1,7 @@
 """FastAPI entrypoint for AI Farm Assistant for Kerala."""
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
@@ -39,6 +40,7 @@ app.include_router(officer.router)
 app.include_router(admin.router)
 
 init_db()
+Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=settings.upload_dir), name="uploads")
 
 
