@@ -1,0 +1,19 @@
+# Python & Backend
+.venv/
+__pycache__/
+*.py[cod]
+backend/.env
+backend/*.db
+backend/*.json
+backend/uploads/
+backend/tests/test_kerala_farm.db
+backend/tests/test_uploads/
+
+# Frontend
+frontend/.env
+frontend/node_modules/
+frontend/dist/
+
+# ML checkpoints & data
+ml/checkpoints/
+ml/data/

@@ -1,0 +1,141 @@
+/* Glass Admin Dashboard theme tokens & frosted glass surfaces */
+.ga-shell {
+  --ga-base: #070a18;
+  --ga-l1: #5b4bff;
+  --ga-l2: #13b8d6;
+  --ga-l3: #d9468f;
+  --ga-glass: rgba(22, 26, 52, 0.45);
+  --ga-glass-strong: rgba(16, 19, 40, 0.65);
+  --ga-rim: rgba(255, 255, 255, 0.12);
+  --ga-edge: rgba(255, 255, 255, 0.22);
+  --ga-shadow: rgba(2, 3, 14, 0.55);
+  --ga-ink: #f4f5ff;
+  --ga-ink2: rgba(228, 231, 255, 0.68);
+  --ga-ink3: rgba(228, 231, 255, 0.44);
+  --ga-line: rgba(255, 255, 255, 0.09);
+  --ga-well: rgba(255, 255, 255, 0.07);
+  --ga-accent: #8c7dff;
+  --ga-accent2: #3dd6f0;
+  --ga-up: #34d399;
+  --ga-down: #ff5a6e;
+
+  position: relative;
+  min-height: 100vh;
+  overflow-x: hidden;
+  isolation: isolate;
+  background: var(--ga-base);
+  color: var(--ga-ink);
+  transition: background-color 0.6s ease, color 0.6s ease;
+}
+
+.ga-shell[data-look='daylight'] {
+  --ga-base: #e9eef9;
+  --ga-l1: #9fb4ff;
+  --ga-l2: #ffc2dd;
+  --ga-l3: #9be3f2;
+  --ga-glass: rgba(255, 255, 255, 0.58);
+  --ga-glass-strong: rgba(255, 255, 255, 0.75);
+  --ga-rim: rgba(255, 255, 255, 0.85);
+  --ga-edge: rgba(255, 255, 255, 1);
+  --ga-shadow: rgba(40, 52, 110, 0.16);
+  --ga-ink: #0d1226;
+  --ga-ink2: rgba(13, 18, 38, 0.65);
+  --ga-ink3: rgba(13, 18, 38, 0.45);
+  --ga-line: rgba(13, 18, 38, 0.08);
+  --ga-well: rgba(13, 18, 38, 0.06);
+  --ga-accent: #4f46e5;
+  --ga-accent2: #0ea5e9;
+  --ga-up: #16a34a;
+  --ga-down: #e11d48;
+}
+
+.ga-shell[data-look='sunset'] {
+  --ga-base: #130a0f;
+  --ga-l1: #ff6a3d;
+  --ga-l2: #c2337a;
+  --ga-l3: #6d3ce0;
+  --ga-glass: rgba(44, 20, 30, 0.45);
+  --ga-glass-strong: rgba(34, 15, 24, 0.65);
+  --ga-rim: rgba(255, 228, 214, 0.13);
+  --ga-edge: rgba(255, 228, 214, 0.24);
+  --ga-accent: #ff8a4c;
+  --ga-accent2: #ffc163;
+  --ga-up: #4ade80;
+}
+
+.ga-shell[data-look='lagoon'] {
+  --ga-base: #061412;
+  --ga-l1: #10b981;
+  --ga-l2: #06b6d4;
+  --ga-l3: #3b82f6;
+  --ga-glass: rgba(14, 38, 34, 0.45);
+  --ga-glass-strong: rgba(10, 28, 25, 0.65);
+  --ga-accent: #34d399;
+  --ga-accent2: #22d3ee;
+  --ga-up: #4ade80;
+}
+
+.ga-shell[data-look='graphite'] {
+  --ga-base: #111114;
+  --ga-l1: #52525b;
+  --ga-l2: #3f3f46;
+  --ga-l3: #27272a;
+  --ga-glass: rgba(28, 28, 32, 0.55);
+  --ga-glass-strong: rgba(22, 22, 26, 0.72);
+  --ga-accent: #e4e4e7;
+  --ga-accent2: #a1a1aa;
+  --ga-up: #34d399;
+}
+
+.ga-orb {
+  position: fixed;
+  width: 680px;
+  height: 680px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(20px);
+}
+.ga-orb-1 {
+  top: -220px;
+  left: -140px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--ga-l1) 68%, transparent), transparent);
+}
+.ga-orb-2 {
+  top: -120px;
+  right: -180px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--ga-l2) 55%, transparent), transparent);
+}
+.ga-orb-3 {
+  bottom: -240px;
+  left: 30%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--ga-l3) 52%, transparent), transparent);
+}
+
+.ga-glass-card {
+  position: relative;
+  background: var(--ga-glass);
+  backdrop-filter: blur(30px) saturate(175%);
+  -webkit-backdrop-filter: blur(30px) saturate(175%);
+  box-shadow:
+    inset 0 1px 0 0 var(--ga-edge),
+    inset 0 0 0 1px var(--ga-rim),
+    0 24px 48px -24px var(--ga-shadow),
+    0 2px 8px -3px var(--ga-shadow);
+}
+
+.ga-glass-side {
+  position: relative;
+  background: var(--ga-glass-strong);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 0 var(--ga-edge),
+    inset 0 0 0 1px var(--ga-rim),
+    0 30px 60px -30px var(--ga-shadow);
+}
+
+.ga-well-box {
+  background: var(--ga-well);
+  border: 1px solid var(--ga-line);
+}

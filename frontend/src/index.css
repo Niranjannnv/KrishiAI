@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+:root {
+  --tf-page-bg: #f5f5f7;
+  --tf-card-top: #ffffff;
+  --tf-card-bottom: #fafafa;
+  --tf-card-ring: rgba(10, 10, 11, 0.06);
+  --tf-card-shadow: 0 1px 2px rgba(10, 10, 11, 0.04), 0 10px 24px -12px rgba(10, 10, 11, 0.12), 0 40px 80px -32px rgba(10, 10, 11, 0.18);
+  --tf-ink: #0a0a0b;
+  --tf-text-2: rgba(10, 10, 11, 0.58);
+  --tf-well: #f2f2f4;
+  --tf-ok: #16a34a;
+}
+
+body {
+  background-color: var(--tf-page-bg);
+  color: var(--tf-ink);
+  font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tf-surface {
+  background: linear-gradient(180deg, var(--tf-card-top), var(--tf-card-bottom));
+  box-shadow:
+    0 0 0 1px var(--tf-card-ring),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    var(--tf-card-shadow);
+}
+
+.tf-well {
+  background-color: var(--tf-well);
+  box-shadow: inset 0 0 0 1px rgba(10, 10, 11, 0.065);
+}
+
+/* Remove ugly browser number spinner arrows */
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type='number'] {
+  -moz-appearance: textfield;
+}
