@@ -59,47 +59,73 @@ def _build_welcome_html(name: str) -> str:
 </html>"""
 
 
-def send_welcome_email(to_email: str | None, name: str) -> dict:
-    """Send rich HTML welcome email via SMTP if configured; always returns the welcome message."""
-    message_text = build_welcome_message(name)
-    if not to_email:
-        return {"email_sent": False, "welcome_message": message_text}
+def _send_email_payload(to_email: str, subject: str, text_body: str, html_body: str) -> bool:
+    """Send email via HTTPS webhook (works on Render free tier) or SMTP (local)."""
+    if settings.email_webhook_url:
+        try:
+            import httpx
+
+            resp = httpx.post(
+                settings.email_webhook_url,
+                json={
+                    "to": to_email,
+                    "subject": subject,
+                    "text": text_body,
+                    "html": html_body,
+                },
+                timeout=10.0,
+                follow_redirects=True,
+            )
+            if resp.status_code in (200, 201):
+                return True
+        except Exception as exc:
+            logger.warning("HTTPS email webhook failed for %s: %s", to_email, exc)
 
     if settings.smtp_host and settings.smtp_user and settings.smtp_password:
         try:
             msg = EmailMessage()
-            msg["Subject"] = "Welcome to KrishiAI · Kerala Farm Assistant"
+            msg["Subject"] = subject
             msg["From"] = settings.smtp_from or settings.smtp_user
             msg["To"] = to_email
-            msg.set_content(
-                f"{message_text}\n\n"
-                "Safety note: Always verify chemical prescriptions with your local Krishi Bhavan before buying or spraying.\n"
-                "— KrishiAI · Kerala Farm Assistant"
-            )
-            msg.add_alternative(_build_welcome_html(name), subtype="html")
+            msg.set_content(text_body)
+            msg.add_alternative(html_body, subtype="html")
             with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=8) as server:
                 server.starttls()
                 server.login(settings.smtp_user, settings.smtp_password)
                 server.send_message(msg)
-            return {"email_sent": True, "welcome_message": message_text}
+            return True
         except Exception as exc:
-            logger.warning("Failed to send welcome email to %s: %s", to_email, exc)
+            logger.warning("SMTP failed for %s: %s", to_email, exc)
 
-    return {"email_sent": False, "welcome_message": message_text}
+    return False
+
+
+def send_welcome_email(to_email: str | None, name: str) -> dict:
+    """Send rich HTML welcome email via HTTPS webhook or SMTP; always returns the welcome message."""
+    message_text = build_welcome_message(name)
+    if not to_email:
+        return {"email_sent": False, "welcome_message": message_text}
+
+    sent = _send_email_payload(
+        to_email=to_email,
+        subject="Welcome to KrishiAI · Kerala Farm Assistant",
+        text_body=(
+            f"{message_text}\n\n"
+            "Safety note: Always verify chemical prescriptions with your local Krishi Bhavan before buying or spraying.\n"
+            "— KrishiAI · Kerala Farm Assistant"
+        ),
+        html_body=_build_welcome_html(name),
+    )
+    return {"email_sent": sent, "welcome_message": message_text}
 
 
 def send_otp_email(to_email: str, code: str) -> bool:
-    """Send a 6-digit login OTP via SMTP if configured."""
-    if not (settings.smtp_host and settings.smtp_user and settings.smtp_password):
-        return False
-    try:
-        msg = EmailMessage()
-        msg["Subject"] = f"{code} is your KrishiAI verification code"
-        msg["From"] = settings.smtp_from or settings.smtp_user
-        msg["To"] = to_email
-        msg.set_content(f"Your KrishiAI · Kerala Farm Assistant OTP is: {code} (valid for 5 minutes).")
-        msg.add_alternative(
-            f"""<!doctype html>
+    """Send a 6-digit login OTP via HTTPS webhook or SMTP."""
+    return _send_email_payload(
+        to_email=to_email,
+        subject=f"{code} is your KrishiAI verification code",
+        text_body=f"Your KrishiAI · Kerala Farm Assistant OTP is: {code} (valid for 5 minutes).",
+        html_body=f"""<!doctype html>
 <html>
   <body style="margin:0;padding:24px;background:#F5F5F7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0A0A0B;">
     <div style="max-width:440px;margin:0 auto;background:#FFFFFF;border-radius:24px;padding:28px;border:1px solid rgba(10,10,11,0.08);">
@@ -110,16 +136,7 @@ def send_otp_email(to_email: str, code: str) -> bool:
     </div>
   </body>
 </html>""",
-            subtype="html",
-        )
-        with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=8) as server:
-            server.starttls()
-            server.login(settings.smtp_user, settings.smtp_password)
-            server.send_message(msg)
-        return True
-    except Exception as exc:
-        logger.warning("Failed to send OTP email to %s: %s", to_email, exc)
-        return False
+    )
 
     if settings.smtp_host and settings.smtp_user and settings.smtp_password:
         try:

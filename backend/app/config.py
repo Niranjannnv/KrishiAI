@@ -25,12 +25,13 @@ class Settings(BaseSettings):
     whatsapp_token: str = ""
     whatsapp_phone_number_id: str = ""
 
-    # Optional SMTP Email (e.g., Gmail App Password) for welcome emails
+    # Optional SMTP Email (local) & HTTPS Email (for Render free tier where SMTP ports are blocked)
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_user: str = ""
     smtp_password: str = ""
     smtp_from: str = ""
+    email_webhook_url: str = ""
 
     # Admin multi-hash security
     admin_secret_pepper: str = "krishiai-kerala-admin-pepper-2026-x9q"
