@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     # Firebase Auth
     firebase_project_id: str = ""
     firebase_credentials_path: str = ""
+    firebase_credentials_json: str = ""
 
     # Optional Indian SMS Gateway (Fast2SMS) for direct SMS OTP
     fast2sms_api_key: str = ""

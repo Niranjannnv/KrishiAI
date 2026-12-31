@@ -113,12 +113,16 @@ def record_admin_failure() -> None:
 
 # Optional Firebase Admin SDK initialization
 _firebase_app = None
-if settings.firebase_credentials_path:
+if settings.firebase_credentials_json or settings.firebase_credentials_path:
     try:
+        import json
         import firebase_admin
         from firebase_admin import credentials
 
-        cred = credentials.Certificate(settings.firebase_credentials_path)
+        if settings.firebase_credentials_json:
+            cred = credentials.Certificate(json.loads(settings.firebase_credentials_json))
+        else:
+            cred = credentials.Certificate(settings.firebase_credentials_path)
         _firebase_app = firebase_admin.initialize_app(cred)
     except Exception:
         _firebase_app = None
