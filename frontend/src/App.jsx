@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { Suspense, lazy, useEffect, useState } from "react";
 import { LogOut, Sparkles, X } from "lucide-react";
 import { apiRequest } from "./api";
 import Logo from "./components/Logo";
 import LoginView from "./components/LoginView";
-import FarmerView from "./components/FarmerView";
-import AdminView from "./components/AdminView";
+
+const FarmerView = lazy(() => import("./components/FarmerView"));
+const AdminView = lazy(() => import("./components/AdminView"));
 
 export default function App() {
   const [isAdminRoute, setIsAdminRoute] = useState(
@@ -65,7 +66,11 @@ export default function App() {
   }
 
   if (isAdminRoute) {
-    return <AdminView onExitAdmin={exitAdminPortal} />;
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-[#070A18] text-white flex items-center justify-center text-sm">Loading Admin...</div>}>
+        <AdminView onExitAdmin={exitAdminPortal} />
+      </Suspense>
+    );
   }
 
   if (!token || !user) {
@@ -120,12 +125,14 @@ export default function App() {
       )}
 
       <main className="py-4">
-        <FarmerView
-          key={user.uid}
-          token={token}
-          user={user}
-          onLangChange={(l) => setUser({ ...user, preferred_lang: l })}
-        />
+        <Suspense fallback={<div className="max-w-3xl mx-auto p-6 text-center text-sm text-[#0A0A0B]/60">Loading workspace...</div>}>
+          <FarmerView
+            key={user.uid}
+            token={token}
+            user={user}
+            onLangChange={(l) => setUser({ ...user, preferred_lang: l })}
+          />
+        </Suspense>
       </main>
     </div>
   );

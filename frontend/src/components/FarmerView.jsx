@@ -14,7 +14,6 @@ import {
   Eye,
 } from "lucide-react";
 import { apiRequest } from "../api";
-import { downloadImageReport, downloadPdfReport } from "../reportGenerator";
 
 export default function FarmerView({ token, user, onLangChange }) {
   const [lang, setLang] = useState(user.preferred_lang || "en");
@@ -309,7 +308,10 @@ export default function FarmerView({ token, user, onLangChange }) {
           <div className="flex flex-wrap gap-2 pt-2">
             <button
               type="button"
-              onClick={() => downloadPdfReport(item, fallbackImg)}
+              onClick={async () => {
+                const { downloadPdfReport } = await import("../reportGenerator");
+                downloadPdfReport(item, fallbackImg);
+              }}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800 cursor-pointer"
             >
               <FileText className="w-3.5 h-3.5" />
@@ -317,7 +319,10 @@ export default function FarmerView({ token, user, onLangChange }) {
             </button>
             <button
               type="button"
-              onClick={() => downloadImageReport(item, fallbackImg)}
+              onClick={async () => {
+                const { downloadImageReport } = await import("../reportGenerator");
+                downloadImageReport(item, fallbackImg);
+              }}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-stone-800 text-xs font-semibold hover:bg-stone-50 cursor-pointer"
             >
               <ImageIcon className="w-3.5 h-3.5 text-emerald-700" />
@@ -548,7 +553,10 @@ export default function FarmerView({ token, user, onLangChange }) {
                   </button>
                   <button
                     type="button"
-                    onClick={() => downloadPdfReport(item)}
+                    onClick={async () => {
+                      const { downloadPdfReport } = await import("../reportGenerator");
+                      downloadPdfReport(item);
+                    }}
                     className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-stone-100 text-stone-800 text-xs font-semibold hover:bg-stone-200 cursor-pointer"
                     title="Download PDF"
                   >
@@ -557,7 +565,10 @@ export default function FarmerView({ token, user, onLangChange }) {
                   </button>
                   <button
                     type="button"
-                    onClick={() => downloadImageReport(item)}
+                    onClick={async () => {
+                      const { downloadImageReport } = await import("../reportGenerator");
+                      downloadImageReport(item);
+                    }}
                     className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-stone-100 text-stone-800 text-xs font-semibold hover:bg-stone-200 cursor-pointer"
                     title="Download Image"
                   >

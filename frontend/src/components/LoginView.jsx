@@ -531,6 +531,7 @@ export default function LoginView({ onLogin }) {
             <img
               src="/images/smart-scan.jpg"
               alt="Farmer scanning a green leaf with smartphone"
+              loading="lazy"
               className="w-full h-full object-cover"
             />
           </motion.div>
