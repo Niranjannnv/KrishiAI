@@ -49,12 +49,11 @@ class _PgConnWrapper:
 
     def execute(self, sql: str, params=()):
         pg_sql = sql.replace("?", "%s")
-        pg_sql = pg_sql.replace("INSERT OR IGNORE INTO", "INSERT INTO")
-        if "INSERT INTO" in pg_sql and "ON CONFLICT" not in pg_sql and "app_settings" not in pg_sql:
-            # For seed inserts that originally used INSERT OR IGNORE
-            if "INTO users" in pg_sql or "INTO banned_pesticides" in pg_sql or "INTO medicines" in pg_sql or "INTO guide_chunks" in pg_sql:
+        if "INSERT OR IGNORE INTO" in pg_sql:
+            pg_sql = pg_sql.replace("INSERT OR IGNORE INTO", "INSERT INTO")
+            if "ON CONFLICT" not in pg_sql:
                 pg_sql = pg_sql.rstrip().rstrip(";") + " ON CONFLICT DO NOTHING"
-        if "INSERT OR REPLACE INTO app_settings" in pg_sql:
+        elif "INSERT OR REPLACE INTO app_settings" in pg_sql:
             pg_sql = (
                 "INSERT INTO app_settings (key, value) VALUES (%s, %s) "
                 "ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value"
