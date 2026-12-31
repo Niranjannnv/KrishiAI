@@ -14,6 +14,7 @@ from app.services.gemini_service import analyze_plant_with_ai
 from app.services.i18n import DISEASE_LABELS_ML, get_farmer_strings
 from app.services.local_model import predict_local_model
 from app.services.medicine_service import get_approved_medicine_for_diagnosis
+from app.services.storage_service import save_plant_photo
 from app.services.weather_service import build_crop_weather_precautions, fetch_weather_advice
 
 router = APIRouter(prefix="/api/checks", tags=["checks"])
@@ -63,10 +64,13 @@ def _format_farmer_response(
         except Exception:
             resolved_remedies = []
 
+    img_path = row.get("image_path") or ""
+    image_url = img_path if img_path.startswith("http") else (f"/uploads/{img_path}" if img_path else None)
+
     return {
         "id": row["id"],
         "crop": row["crop"],
-        "image_url": f"/uploads/{row['image_path']}" if row.get("image_path") else None,
+        "image_url": image_url,
         "district": row["district"],
         "panchayat": row["panchayat"],
         "lat": row["lat"],
@@ -142,10 +146,7 @@ async def submit_photo_check(
     use_lon = lon
 
     check_id = str(uuid.uuid4())
-    rel_name = f"{check_id}.jpg"
-    save_path = Path(settings.upload_dir) / rel_name
-    save_path.parent.mkdir(parents=True, exist_ok=True)
-    save_path.write_bytes(clean_bytes)
+    rel_name = save_plant_photo(check_id, clean_bytes)
 
     # Local PyTorch model check when crop matches trained classes
     crop_key = detected_crop.lower().split("(")[0].strip()

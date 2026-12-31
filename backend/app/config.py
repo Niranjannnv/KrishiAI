@@ -35,7 +35,8 @@ class Settings(BaseSettings):
     admin_secret_pepper: str = "krishiai-kerala-admin-pepper-2026-x9q"
     admin_initial_password: str = "KrishiAdmin@2026!"
 
-    # Supabase
+    # Supabase / Live PostgreSQL (when set, replaces local SQLite & local uploads)
+    database_url: str = ""
     supabase_url: str = ""
     supabase_service_key: str = ""
 

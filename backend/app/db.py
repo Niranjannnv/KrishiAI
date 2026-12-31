@@ -41,8 +41,48 @@ MODEL_PRICING_PER_1M = {
 }
 
 
+class _PgConnWrapper:
+    """Minimal wrapper so PostgreSQL (psycopg) accepts SQLite-style '?' placeholders."""
+
+    def __init__(self, conn):
+        self._conn = conn
+
+    def execute(self, sql: str, params=()):
+        pg_sql = sql.replace("?", "%s")
+        pg_sql = pg_sql.replace("INSERT OR IGNORE INTO", "INSERT INTO")
+        if "INSERT INTO" in pg_sql and "ON CONFLICT" not in pg_sql and "app_settings" not in pg_sql:
+            # For seed inserts that originally used INSERT OR IGNORE
+            if "INTO users" in pg_sql or "INTO banned_pesticides" in pg_sql or "INTO medicines" in pg_sql or "INTO guide_chunks" in pg_sql:
+                pg_sql = pg_sql.rstrip().rstrip(";") + " ON CONFLICT DO NOTHING"
+        if "INSERT OR REPLACE INTO app_settings" in pg_sql:
+            pg_sql = (
+                "INSERT INTO app_settings (key, value) VALUES (%s, %s) "
+                "ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value"
+            )
+        return self._conn.execute(pg_sql, params)
+
+    def commit(self):
+        self._conn.commit()
+
+    def close(self):
+        self._conn.close()
+
+
 @contextmanager
-def get_db(db_path: str | None = None) -> Iterator[sqlite3.Connection]:
+def get_db(db_path: str | None = None):
+    if settings.database_url and db_path is None:
+        import psycopg
+        from psycopg.rows import dict_row
+
+        conn = psycopg.connect(settings.database_url, row_factory=dict_row)
+        wrapper = _PgConnWrapper(conn)
+        try:
+            yield wrapper
+            conn.commit()
+        finally:
+            conn.close()
+        return
+
     path = db_path or settings.database_path
     conn = sqlite3.connect(path, check_same_thread=False)
     conn.row_factory = sqlite3.Row
@@ -55,6 +95,109 @@ def get_db(db_path: str | None = None) -> Iterator[sqlite3.Connection]:
 
 
 def init_db(db_path: str | None = None) -> None:
+    if settings.database_url and db_path is None:
+        with get_db() as conn:
+            for stmt in [
+                """
+                CREATE TABLE IF NOT EXISTS users (
+                    uid TEXT PRIMARY KEY,
+                    phone TEXT UNIQUE,
+                    email TEXT UNIQUE,
+                    display_name TEXT,
+                    age INTEGER,
+                    profile_completed INTEGER NOT NULL DEFAULT 0,
+                    role TEXT NOT NULL DEFAULT 'farmer',
+                    preferred_lang TEXT NOT NULL DEFAULT 'en',
+                    consent_given INTEGER NOT NULL DEFAULT 1,
+                    consent_at TEXT,
+                    created_at TEXT NOT NULL
+                )
+                """,
+                """
+                CREATE TABLE IF NOT EXISTS banned_pesticides (
+                    id TEXT PRIMARY KEY,
+                    chemical_name TEXT NOT NULL UNIQUE,
+                    scope TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    effective_date TEXT,
+                    notes TEXT
+                )
+                """,
+                """
+                CREATE TABLE IF NOT EXISTS medicines (
+                    id TEXT PRIMARY KEY,
+                    crop TEXT NOT NULL,
+                    disease TEXT NOT NULL,
+                    active_ingredient TEXT NOT NULL,
+                    dose_per_hectare TEXT NOT NULL,
+                    water_volume TEXT NOT NULL,
+                    waiting_days INTEGER,
+                    non_chemical_first TEXT,
+                    source_name TEXT NOT NULL,
+                    source_page TEXT NOT NULL,
+                    cibrc_registered INTEGER NOT NULL DEFAULT 0,
+                    banned_or_restricted INTEGER NOT NULL DEFAULT 0,
+                    expert_signed_off INTEGER NOT NULL DEFAULT 0,
+                    signed_off_by TEXT,
+                    last_verified_at TEXT,
+                    created_at TEXT NOT NULL,
+                    UNIQUE(crop, disease, active_ingredient)
+                )
+                """,
+                """
+                CREATE TABLE IF NOT EXISTS photo_checks (
+                    id TEXT PRIMARY KEY,
+                    user_id TEXT NOT NULL,
+                    crop TEXT NOT NULL,
+                    image_path TEXT NOT NULL,
+                    district TEXT NOT NULL,
+                    panchayat TEXT,
+                    lat DOUBLE PRECISION NOT NULL,
+                    lon DOUBLE PRECISION NOT NULL,
+                    blur_score DOUBLE PRECISION NOT NULL,
+                    local_model_pred TEXT,
+                    local_model_conf DOUBLE PRECISION,
+                    gemini_pred TEXT,
+                    gemini_model_used TEXT,
+                    tokens_in INTEGER DEFAULT 0,
+                    tokens_out INTEGER DEFAULT 0,
+                    estimated_cost_usd DOUBLE PRECISION DEFAULT 0.0,
+                    agreed INTEGER NOT NULL DEFAULT 0,
+                    final_diagnosis TEXT,
+                    reason TEXT,
+                    remedies_json TEXT,
+                    status TEXT NOT NULL,
+                    officer_id TEXT,
+                    officer_notes TEXT,
+                    medicine_id TEXT,
+                    weather_advice TEXT,
+                    monthly_weather TEXT,
+                    weather_precautions TEXT,
+                    farmer_requests_call INTEGER NOT NULL DEFAULT 0,
+                    created_at TEXT NOT NULL
+                )
+                """,
+                """
+                CREATE TABLE IF NOT EXISTS guide_chunks (
+                    id TEXT PRIMARY KEY,
+                    source_title TEXT NOT NULL,
+                    page_number INTEGER NOT NULL,
+                    crop TEXT NOT NULL,
+                    content TEXT NOT NULL
+                )
+                """,
+                """
+                CREATE TABLE IF NOT EXISTS app_settings (
+                    key TEXT PRIMARY KEY,
+                    value TEXT NOT NULL
+                )
+                """,
+            ]:
+                conn.execute(stmt)
+        # Seed initial data below using get_db()
+        _seed_initial_data(db_path=None)
+        return
+
     path = db_path or settings.database_path
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
@@ -169,6 +312,11 @@ def init_db(db_path: str | None = None) -> None:
         if "weather_precautions" not in cols:
             conn.execute("ALTER TABLE photo_checks ADD COLUMN weather_precautions TEXT")
 
+    _seed_initial_data(db_path=path)
+
+
+def _seed_initial_data(db_path: str | None = None) -> None:
+    with get_db(db_path) as conn:
         now = datetime.now(timezone.utc).isoformat()
         stale_date = (datetime.now(timezone.utc) - timedelta(days=100)).isoformat()
 
@@ -306,7 +454,8 @@ def init_db(db_path: str | None = None) -> None:
                 "Rain expected tomorrow. Wait before spraying.", 0, now
             ),
         ]
-        existing = conn.execute("SELECT COUNT(*) FROM photo_checks").fetchone()[0]
+        existing_row = conn.execute("SELECT COUNT(*) AS cnt FROM photo_checks").fetchone()
+        existing = existing_row["cnt"] if isinstance(existing_row, dict) else existing_row[0]
         if existing == 0:
             for sc in sample_checks:
                 conn.execute(
