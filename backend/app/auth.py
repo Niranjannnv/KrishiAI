@@ -113,6 +113,7 @@ def record_admin_failure() -> None:
 
 # Optional Firebase Admin SDK initialization
 _firebase_app = None
+_firebase_init_error = ""
 if settings.firebase_credentials_json or settings.firebase_credentials_path:
     try:
         import json
@@ -120,12 +121,20 @@ if settings.firebase_credentials_json or settings.firebase_credentials_path:
         from firebase_admin import credentials
 
         if settings.firebase_credentials_json:
-            cred = credentials.Certificate(json.loads(settings.firebase_credentials_json))
+            raw = settings.firebase_credentials_json.strip()
+            info = json.loads(raw, strict=False)
+            if isinstance(info.get("private_key"), str):
+                info["private_key"] = info["private_key"].replace("\\n", "\n")
+            cred = credentials.Certificate(info)
         else:
             cred = credentials.Certificate(settings.firebase_credentials_path)
-        _firebase_app = firebase_admin.initialize_app(cred)
-    except Exception:
+        try:
+            _firebase_app = firebase_admin.get_app()
+        except ValueError:
+            _firebase_app = firebase_admin.initialize_app(cred)
+    except Exception as exc:
         _firebase_app = None
+        _firebase_init_error = str(exc)
 
 
 def check_otp_rate_limit(phone: str) -> None:

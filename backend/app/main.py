@@ -46,4 +46,11 @@ app.mount("/uploads", StaticFiles(directory=settings.upload_dir), name="uploads"
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "local_fallback": settings.local_fallback}
+    from app.auth import _firebase_app, _firebase_init_error
+
+    return {
+        "status": "ok",
+        "local_fallback": settings.local_fallback,
+        "firebase_configured": _firebase_app is not None,
+        "firebase_error": _firebase_init_error or None,
+    }
