@@ -1,4 +1,4 @@
-"""Welcome email and notification helper with rich HTML design."""
+"""Grand HTML email templates and delivery via HTTPS webhook (Render) or SMTP (local)."""
 
 from email.message import EmailMessage
 import html
@@ -19,44 +19,155 @@ def build_welcome_message(name: str) -> str:
     )
 
 
-def _build_welcome_html(name: str) -> str:
-    safe_name = html.escape(name.strip() or "Farmer")
+def _wrap_grand_email_shell(badge: str, headline: str, subline: str, body_html: str) -> str:
     return f"""<!doctype html>
-<html>
-  <body style="margin:0;padding:24px;background-color:#F5F5F7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#0A0A0B;">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background:#FFFFFF;border-radius:24px;overflow:hidden;border:1px solid rgba(10,10,11,0.08);">
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  </head>
+  <body style="margin:0;padding:0;background-color:#EEF2EE;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#0A0A0B;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#EEF2EE;padding:32px 16px;">
       <tr>
-        <td style="background:#0A0A0B;padding:28px 32px;">
-          <div style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#4ADE80;margin-bottom:6px;">
-            KrishiAI · Kerala Farm Assistant
-          </div>
-          <div style="font-size:24px;font-weight:700;color:#FFFFFF;line-height:1.25;">
-            Welcome aboard, {safe_name}!
-          </div>
-        </td>
-      </tr>
-      <tr>
-        <td style="padding:28px 32px;">
-          <p style="margin:0 0 18px;font-size:15px;line-height:1.6;color:#3F3F46;">
-            Your farmer account is ready. You now have instant access to AI-powered crop care tailored to your GPS location in Kerala.
-          </p>
-          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F2F2F4;border-radius:16px;padding:16px 20px;margin-bottom:20px;">
+        <td align="center">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background-color:#FFFFFF;border-radius:28px;overflow:hidden;border:1px solid #DCE4DC;box-shadow:0 20px 50px rgba(10,10,11,0.08);">
+            <!-- Top Accent Bar -->
             <tr>
-              <td style="font-size:13px;line-height:1.7;color:#18181B;">
-                <strong>&#10003; Exact Crop &amp; Leaf Scan:</strong> Snap or upload a photo for instant problem, reason &amp; remedies.<br/>
-                <strong>&#10003; 30-Day Weather Precautions:</strong> GPS-matched spray rules and crop-specific weather tips.<br/>
-                <strong>&#10003; Saved History &amp; Reports:</strong> Download any check with its photo as a PDF or PNG report.
+              <td style="height:5px;background:linear-gradient(90deg,#16A34A,#34D399,#FBBF24);"></td>
+            </tr>
+            <!-- Grand Header -->
+            <tr>
+              <td style="background:linear-gradient(135deg,#0A0A0B 0%,#133C2D 100%);padding:36px 36px 32px;">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                  <tr>
+                    <td>
+                      <span style="display:inline-block;padding:6px 12px;border-radius:999px;background-color:rgba(52,211,153,0.16);border:1px solid rgba(52,211,153,0.35);font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#4ADE80;">
+                        {badge}
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding-top:16px;">
+                      <h1 style="margin:0;font-size:28px;font-weight:700;line-height:1.2;letter-spacing:-0.02em;color:#FFFFFF;">
+                        {headline}
+                      </h1>
+                      <p style="margin:8px 0 0;font-size:14px;line-height:1.5;color:#D1FAE5;">
+                        {subline}
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Main Content -->
+            <tr>
+              <td style="padding:32px 36px;">
+                {body_html}
+              </td>
+            </tr>
+
+            <!-- Footer -->
+            <tr>
+              <td style="background-color:#F8FAF8;padding:22px 36px;border-top:1px solid #E5EBE5;">
+                <p style="margin:0 0 6px;font-size:12px;line-height:1.6;color:#52525B;">
+                  <strong style="color:#133C2D;">Krishi Bhavan Safety Note:</strong> Always verify chemical prescriptions with your local Krishi Bhavan before buying or spraying.
+                </p>
+                <p style="margin:0;font-size:11px;color:#71717A;">
+                  KrishiAI · Kerala Farm Assistant · Direct Farmer-to-AI Crop Care
+                </p>
               </td>
             </tr>
           </table>
-          <p style="margin:0;font-size:12px;line-height:1.5;color:#71717A;border-top:1px solid #E4E4E7;padding-top:16px;">
-            Safety note: Always verify chemical prescriptions with your local Krishi Bhavan before buying or spraying.
-          </p>
         </td>
       </tr>
     </table>
   </body>
 </html>"""
+
+
+def _build_welcome_html(name: str) -> str:
+    safe_name = html.escape(name.strip() or "Farmer")
+    body = f"""
+      <p style="margin:0 0 22px;font-size:15px;line-height:1.65;color:#27272A;">
+        Hello <strong>{safe_name}</strong>, your farmer account is now active. Everything is set up for you to protect your crops with instant AI insights and local Kerala weather intelligence.
+      </p>
+
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-bottom:20px;">
+        <tr>
+          <td style="padding:16px 18px;background-color:#F5F8F5;border-radius:18px;border:1px solid #E2EBE2;">
+            <div style="font-size:14px;font-weight:700;color:#133C2D;margin-bottom:4px;">1. Exact Crop &amp; Leaf Diagnosis</div>
+            <div style="font-size:13px;line-height:1.55;color:#52525B;">Take a live camera photo or upload from your phone. We identify the exact crop, explain the root cause, and list safe field remedies in English or Malayalam.</div>
+          </td>
+        </tr>
+        <tr><td style="height:10px;"></td></tr>
+        <tr>
+          <td style="padding:16px 18px;background-color:#F5F8F5;border-radius:18px;border:1px solid #E2EBE2;">
+            <div style="font-size:14px;font-weight:700;color:#133C2D;margin-bottom:4px;">2. 30-Day Weather &amp; Spray Precautions</div>
+            <div style="font-size:13px;line-height:1.55;color:#52525B;">Automatic GPS-matched forecasts warn you before rain or high wind and give crop-specific weather precautions.</div>
+          </td>
+        </tr>
+        <tr><td style="height:10px;"></td></tr>
+        <tr>
+          <td style="padding:16px 18px;background-color:#F5F8F5;border-radius:18px;border:1px solid #E2EBE2;">
+            <div style="font-size:14px;font-weight:700;color:#133C2D;margin-bottom:4px;">3. Saved History &amp; PDF / PNG Reports</div>
+            <div style="font-size:13px;line-height:1.55;color:#52525B;">Every scan stays private in your account so you can review past checks and download full reports with your crop photo anytime.</div>
+          </td>
+        </tr>
+      </table>
+
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+        <tr>
+          <td align="center" style="padding-top:6px;">
+            <span style="display:inline-block;padding:12px 26px;border-radius:999px;background-color:#0A0A0B;color:#FFFFFF;font-size:13px;font-weight:600;">
+              Ready to Scan Your First Crop
+            </span>
+          </td>
+        </tr>
+      </table>
+    """
+    return _wrap_grand_email_shell(
+        badge="KrishiAI · Kerala",
+        headline=f"Welcome aboard, {safe_name}!",
+        subline="Your smart plant health & local weather companion is ready.",
+        body_html=body,
+    )
+
+
+def _build_otp_html(code: str) -> str:
+    safe_code = html.escape(code.strip())
+    spaced_digits = " ".join(safe_code)
+    body = f"""
+      <p style="margin:0 0 20px;font-size:15px;line-height:1.65;color:#27272A;">
+        Use the 6-digit verification code below to sign in securely to your <strong>KrishiAI · Kerala Farm Assistant</strong> account.
+      </p>
+
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:8px 0 22px;">
+        <tr>
+          <td align="center" style="padding:24px 20px;background:linear-gradient(180deg,#F5F8F5 0%,#ECF4ED 100%);border-radius:20px;border:1px solid #CBE3CE;">
+            <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#16A34A;margin-bottom:10px;">
+              One-Time Verification Code
+            </div>
+            <div style="font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:36px;font-weight:800;letter-spacing:6px;color:#0A0A0B;">
+              {spaced_digits}
+            </div>
+            <div style="margin-top:10px;font-size:12px;color:#52525B;">
+              Valid for <strong>5 minutes</strong> · Do not share this code with anyone
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <p style="margin:0;font-size:13px;line-height:1.6;color:#71717A;">
+        If you did not request this code, you can safely ignore this email.
+      </p>
+    """
+    return _wrap_grand_email_shell(
+        badge="Security Verification",
+        headline="Your KrishiAI Login Code",
+        subline="Enter this 6-digit code in the verification card to continue.",
+        body_html=body,
+    )
 
 
 def _send_email_payload(to_email: str, subject: str, text_body: str, html_body: str) -> bool:
@@ -101,7 +212,7 @@ def _send_email_payload(to_email: str, subject: str, text_body: str, html_body: 
 
 
 def send_welcome_email(to_email: str | None, name: str) -> dict:
-    """Send rich HTML welcome email via HTTPS webhook or SMTP; always returns the welcome message."""
+    """Send grand HTML welcome email via HTTPS webhook or SMTP; always returns the welcome message."""
     message_text = build_welcome_message(name)
     if not to_email:
         return {"email_sent": False, "welcome_message": message_text}
@@ -120,76 +231,10 @@ def send_welcome_email(to_email: str | None, name: str) -> dict:
 
 
 def send_otp_email(to_email: str, code: str) -> bool:
-    """Send a 6-digit login OTP via HTTPS webhook or SMTP."""
+    """Send a grand 6-digit login OTP email via HTTPS webhook or SMTP."""
     return _send_email_payload(
         to_email=to_email,
         subject=f"{code} is your KrishiAI verification code",
         text_body=f"Your KrishiAI · Kerala Farm Assistant OTP is: {code} (valid for 5 minutes).",
-        html_body=f"""<!doctype html>
-<html>
-  <body style="margin:0;padding:24px;background:#F5F5F7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0A0A0B;">
-    <div style="max-width:440px;margin:0 auto;background:#FFFFFF;border-radius:24px;padding:28px;border:1px solid rgba(10,10,11,0.08);">
-      <div style="font-size:12px;font-weight:600;color:#16A34A;text-transform:uppercase;letter-spacing:0.06em;">KrishiAI · Kerala Farm Assistant</div>
-      <h2 style="margin:8px 0 12px;font-size:20px;">Your verification code</h2>
-      <div style="font-size:32px;font-weight:700;letter-spacing:6px;background:#F2F2F4;padding:14px 18px;border-radius:16px;text-align:center;color:#0A0A0B;">{code}</div>
-      <p style="margin:14px 0 0;font-size:13px;color:#52525B;">Enter this 6-digit code in the app. It expires in 5 minutes.</p>
-    </div>
-  </body>
-</html>""",
+        html_body=_build_otp_html(code),
     )
-
-    if settings.smtp_host and settings.smtp_user and settings.smtp_password:
-        try:
-            msg = EmailMessage()
-            msg["Subject"] = "Welcome to KrishiAI · Kerala Farm Assistant"
-            msg["From"] = settings.smtp_from or settings.smtp_user
-            msg["To"] = to_email
-            msg.set_content(
-                f"{message_text}\n\n"
-                "Safety note: Always verify chemical prescriptions with your local Krishi Bhavan before buying or spraying.\n"
-                "— KrishiAI · Kerala Farm Assistant"
-            )
-            msg.add_alternative(_build_welcome_html(name), subtype="html")
-            with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=8) as server:
-                server.starttls()
-                server.login(settings.smtp_user, settings.smtp_password)
-                server.send_message(msg)
-            return {"email_sent": True, "welcome_message": message_text}
-        except Exception as exc:
-            logger.warning("Failed to send welcome email to %s: %s", to_email, exc)
-
-    return {"email_sent": False, "welcome_message": message_text}
-
-
-def send_otp_email(to_email: str, code: str) -> bool:
-    """Send a 6-digit login OTP via SMTP if configured."""
-    if not (settings.smtp_host and settings.smtp_user and settings.smtp_password):
-        return False
-    try:
-        msg = EmailMessage()
-        msg["Subject"] = f"{code} is your KrishiAI verification code"
-        msg["From"] = settings.smtp_from or settings.smtp_user
-        msg["To"] = to_email
-        msg.set_content(f"Your KrishiAI · Kerala Farm Assistant OTP is: {code} (valid for 5 minutes).")
-        msg.add_alternative(
-            f"""<!doctype html>
-<html>
-  <body style="margin:0;padding:24px;background:#F5F5F7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0A0A0B;">
-    <div style="max-width:440px;margin:0 auto;background:#FFFFFF;border-radius:24px;padding:28px;border:1px solid rgba(10,10,11,0.08);">
-      <div style="font-size:12px;font-weight:600;color:#16A34A;text-transform:uppercase;letter-spacing:0.06em;">KrishiAI · Kerala Farm Assistant</div>
-      <h2 style="margin:8px 0 12px;font-size:20px;">Your verification code</h2>
-      <div style="font-size:32px;font-weight:700;letter-spacing:6px;background:#F2F2F4;padding:14px 18px;border-radius:16px;text-align:center;color:#0A0A0B;">{code}</div>
-      <p style="margin:14px 0 0;font-size:13px;color:#52525B;">Enter this 6-digit code in the app. It expires in 5 minutes.</p>
-    </div>
-  </body>
-</html>""",
-            subtype="html",
-        )
-        with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=8) as server:
-            server.starttls()
-            server.login(settings.smtp_user, settings.smtp_password)
-            server.send_message(msg)
-        return True
-    except Exception as exc:
-        logger.warning("Failed to send OTP email to %s: %s", to_email, exc)
-        return False
