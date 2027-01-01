@@ -367,31 +367,37 @@ input[type='number'] {
   -moz-appearance: textfield;
 }
 
-/* --- sign-in: moving farm photos behind a glass card ------------------------ */
-.field-scene {
+/* --- sign-in: a drop of water beside a glass card --------------------------- */
+.water-drop {
   position: fixed;
   inset: 0;
   overflow: hidden;
+  background: var(--color-night);
 }
-.field-scene > * {
-  position: absolute;
-  inset: 0;
+.water-drop canvas {
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
-.field-scene canvas {
-  transition: opacity 500ms ease-out;
-}
-/* Dark where the name and the card stand, clear everywhere else */
-.field-scene::after {
-  content: "";
+/* Only without WebGL */
+.water-drop img {
   position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(rgb(11 9 9 / 0.6), transparent 9rem),
-    linear-gradient(transparent 70%, rgb(11 9 9 / 0.55)),
-    linear-gradient(90deg, rgb(11 9 9 / 0.55), transparent 65%);
+  top: 24%;
+  left: 50%;
+  width: min(64vh, 80vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  translate: -50% -50%;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.3),
+    0 0 120px rgb(185 167 255 / 0.35);
+}
+@media (min-width: 64rem) {
+  .water-drop img {
+    top: 50%;
+    left: calc(50% + 220px);
+    width: min(64vh, 40vw);
+  }
 }
 .glass-card {
   border: 1px solid rgb(255 255 255 / 0.2);
@@ -400,6 +406,28 @@ input[type='number'] {
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.22),
     0 30px 70px rgb(0 0 0 / 0.45);
+}
+
+/* The sign-in page never scrolls, so on short screens it takes less room */
+@media (max-height: 680px) {
+  .sign-in nav {
+    padding-block: 0.25rem;
+  }
+  .sign-in main {
+    padding-block: 0.25rem 1rem;
+  }
+  .sign-in .glass-card {
+    padding: 1.25rem;
+  }
+  .sign-in .glass-card > :not(:last-child) {
+    margin-block-end: 0.75rem;
+  }
+}
+/* iPhones zoom the page when a field's text is smaller than 16px */
+@media (pointer: coarse) {
+  .sign-in input {
+    font-size: 16px;
+  }
 }
 
 /* --- opening a page from a button (lib/openPage.js) ------------------------- */

@@ -5,7 +5,7 @@ import { apiRequest } from "../api";
 import { isFirebaseConfigured, signInWithGooglePopup } from "../firebase";
 import { OtpTwofold } from "../otp-twofold/OtpTwofold";
 import { useAction } from "../lib/useAction";
-import FieldScene from "../landing/FieldScene";
+import WaterDrop from "../landing/WaterDrop";
 import Logo from "./Logo";
 import { StateButton } from "./StateButton";
 
@@ -168,20 +168,20 @@ export default function LoginView({ onLogin, onHome }) {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-paper text-ink flex flex-col">
-      <FieldScene />
+    <div className="sign-in fixed inset-0 overflow-hidden bg-paper text-ink flex flex-col">
+      <WaterDrop />
       <nav className="relative max-w-[100rem] w-full mx-auto px-4 sm:px-6 lg:px-10 py-5">
         <button type="button" onClick={onHome} aria-label="KrishiAI, home" className="min-h-11 cursor-pointer">
           <Logo />
         </button>
       </nav>
 
-      <main className="relative flex-1 flex items-center w-full max-w-[100rem] mx-auto p-4 pb-12 lg:px-10">
+      <main className="relative flex-1 min-h-0 overflow-y-auto overscroll-contain flex w-full max-w-[100rem] mx-auto p-4 pb-12 lg:px-10">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
-          className="w-full max-w-[28rem] mx-auto lg:mx-0 lg:w-[400px] flex flex-col items-center"
+          className="w-full max-w-[28rem] m-auto lg:mx-0 lg:w-[400px] flex flex-col items-center"
         >
           {otpSent && !needsProfile ? (
             <div className="w-full flex flex-col items-center space-y-3">
