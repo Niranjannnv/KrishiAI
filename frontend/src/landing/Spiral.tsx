@@ -6,7 +6,7 @@ import { content } from "./content";
 import { motion } from "./motion";
 import { cardPose, makePose, wrap } from "./spiral";
 import { makeCardTexture } from "./cardTexture";
-import { makeGeometry, makeMaterials, setLight } from "./print";
+import { makeGeometry, makeMaterials, setLight } from "./glass";
 
 const IDLE_SPEED = 0.012; // loops per second
 const MAX_TILT = MathUtils.degToRad(3);
@@ -97,7 +97,7 @@ function Cards({ textures, count, parallax, still, onReady, onProgress }: { text
       <group ref={fan}>
         {materials.map((m, i) => (
           <group key={i} ref={(el) => void (cards.current[i] = el)}>
-            <mesh geometry={geometry.body} material={[m.paper, m.edge]} />
+            <mesh geometry={geometry.body} material={m.glass} />
             <mesh geometry={geometry.face} material={m.face} />
           </group>
         ))}
@@ -117,7 +117,7 @@ export default function Spiral({ count, parallax, still, active, onReady, onProg
     let done = 0;
     const font = "Geist, sans-serif";
     document.fonts
-      .load(`600 42px ${font}`)
+      .load(`700 54px ${font}`)
       .catch(() => null)
       .then(() => Promise.all(content.cards.slice(0, count).map(async (title, i) => {
           const texture = await makeCardTexture(i, title, font);

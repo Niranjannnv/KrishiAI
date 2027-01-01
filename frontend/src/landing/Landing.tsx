@@ -1,6 +1,6 @@
 import { CheckCircle2 } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
-import { hideLoader, setLoaded, showLoader } from "../lib/loader.js";
+import { hideLoader, setLoaded } from "../lib/loader.js";
 import { content } from "./content";
 import Crops from "./Crops";
 import Ending, { Questions } from "./Ending";
@@ -22,7 +22,6 @@ export default function Landing({ onSignIn }: { onSignIn: () => void }) {
 
   // Must come before the two hooks below, which look for this class
   useLayoutEffect(() => {
-    showLoader();
     const html = document.documentElement;
     html.classList.toggle("moving", window.matchMedia(MOVING).matches);
     return () => html.classList.remove("moving");

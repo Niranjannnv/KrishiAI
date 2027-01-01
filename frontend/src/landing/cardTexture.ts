@@ -2,7 +2,7 @@ import { CanvasTexture, SRGBColorSpace } from "three";
 
 const WIDTH = 512;
 const HEIGHT = 768;
-const SHADE = 220;
+const LABEL = 128;
 
 function loadPicture(url: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
@@ -24,7 +24,7 @@ function drawPlaceholder(ctx: CanvasRenderingContext2D, index: number) {
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 }
 
-/** The card's front: the picture, a little richer in color, with its title at the foot. */
+/** The card's front: the picture, a little richer in color, with a label at the foot. */
 export async function makeCardTexture(index: number, title: string, font: string) {
   const picture = await loadPicture(`/cards/${String(index + 1).padStart(2, "0")}.webp`);
   const canvas = document.createElement("canvas");
@@ -36,16 +36,16 @@ export async function makeCardTexture(index: number, title: string, font: string
   else drawPlaceholder(ctx, index);
   ctx.filter = "none";
 
-  // Dark only at the foot, so the title is easy to read and the picture stays clear
-  const shade = ctx.createLinearGradient(0, HEIGHT - SHADE, 0, HEIGHT);
-  shade.addColorStop(0, "rgba(11, 9, 9, 0)");
-  shade.addColorStop(1, "rgba(11, 9, 9, 0.8)");
-  ctx.fillStyle = shade;
-  ctx.fillRect(0, HEIGHT - SHADE, WIDTH, SHADE);
-  ctx.fillStyle = "#ffffff";
-  ctx.font = `600 42px ${font}`;
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText(title, 36, HEIGHT - 40);
+  // A pale, solid label with a bold title, made smaller if it is too long
+  ctx.fillStyle = "#dbe4ec";
+  ctx.fillRect(0, HEIGHT - LABEL, WIDTH, LABEL);
+  ctx.fillStyle = "#0b0909";
+  ctx.textBaseline = "middle";
+  ctx.font = `700 54px ${font}`;
+  const room = WIDTH - 64;
+  const wide = ctx.measureText(title).width;
+  if (wide > room) ctx.font = `700 ${Math.floor((54 * room) / wide)}px ${font}`;
+  ctx.fillText(title, 32, HEIGHT - LABEL / 2);
 
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;

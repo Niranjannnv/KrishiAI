@@ -1,5 +1,6 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
+import { isLoaderOpen } from "../lib/loader.js";
 import { useCallback, useRef, type RefObject } from "react";
 
 const LETTER_GAP = 0.035;
@@ -11,6 +12,8 @@ export function useIntro(root: RefObject<HTMLElement | null>) {
   useGSAP(
     () => {
       if (!document.documentElement.classList.contains("moving")) return;
+      // Only when the site opens. Coming back from sign-in, the text is simply there.
+      if (!isLoaderOpen()) return void gsap.set(".letters", { autoAlpha: 0 });
       gsap.set("[data-intro]", { opacity: 0 });
 
       const intro = gsap.timeline({ paused: true });

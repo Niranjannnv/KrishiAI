@@ -1,31 +1,23 @@
-/** The loading screen is in index.html, so it shows before any of the app's code arrives. */
+/** The loading screen is in index.html, so it shows before the app's code arrives. It shows once, never between pages. */
 const screen = () => document.getElementById("loader");
 
-/** From 0 to 1. The leaf on the loading screen grows with it. */
+export const isLoaderOpen = () => Boolean(screen() && !screen().hidden && !screen().classList.contains("done"));
+
+/** From 0 to 1. The name on the loading screen fills with it. */
 export function setLoaded(part) {
   screen()?.style.setProperty("--loaded", String(Math.min(1, Math.max(0, part))));
 }
 
-export function showLoader() {
-  const el = screen();
-  if (!el || !el.hidden) return;
-  setLoaded(0);
-  el.hidden = false;
-  el.classList.remove("done");
-}
-
 /** Fades the loading screen out. Resolves when the page below may start to move. */
 export function hideLoader() {
-  const el = screen();
-  if (!el || el.hidden) return Promise.resolve();
+  if (!isLoaderOpen()) return Promise.resolve();
   setLoaded(1);
   return new Promise((resolve) => {
     setTimeout(() => {
+      const el = screen();
       el.classList.add("done");
       resolve();
-      setTimeout(() => {
-        if (el.classList.contains("done")) el.hidden = true;
-      }, 600);
-    }, 350); // Let the leaf finish first
+      setTimeout(() => (el.hidden = true), 600);
+    }, 400); // Let the name fill first
   });
 }
