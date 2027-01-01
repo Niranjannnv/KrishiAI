@@ -63,12 +63,12 @@
   letter-spacing: -0.045em;
 }
 .line {
-  display: grid;
+  display: block;
   white-space: nowrap;
 }
-.line > * {
-  grid-area: 1 / 1;
-  justify-self: start;
+.letter {
+  display: inline-block;
+  white-space: pre;
 }
 .pixel {
   font-family: var(--font-pixel);
@@ -77,15 +77,8 @@
   word-spacing: -0.3em;
   color: var(--color-lavender);
 }
-.line-text .pixel {
+.line .pixel {
   margin-left: 0.07em;
-}
-.letters {
-  display: none;
-}
-.letters > span {
-  display: inline-block;
-  white-space: pre;
 }
 
 .step {
@@ -389,7 +382,6 @@
   background: none;
   visibility: hidden;
 }
-.moving .letters,
 .moving .phrase-copy {
   display: block;
 }
