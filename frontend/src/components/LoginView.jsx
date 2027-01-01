@@ -1,16 +1,15 @@
-import React, { Suspense, lazy, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { apiRequest } from "../api";
 import { isFirebaseConfigured, signInWithGooglePopup } from "../firebase";
 import { OtpTwofold } from "../otp-twofold/OtpTwofold";
 import { useAction } from "../lib/useAction";
-import { useMedia } from "../lib/useMedia";
+import DotScene from "../landing/DotScene";
 import Logo from "./Logo";
 import { StateButton } from "./StateButton";
 
 // Only laptops show the card spiral, so phones never download it
-const SpiralScene = lazy(() => import("../landing/SpiralScene"));
 
 function GoogleMark() {
   return (
@@ -157,7 +156,6 @@ export default function LoginView({ onLogin, onHome }) {
     }
   }
 
-  const wide = useMedia("(min-width: 1024px)");
   const [googleState, runGoogle] = useAction(handleGoogleAuth);
   const [otpState, runOtp] = useAction(requestOtp);
   const [profileState, runProfile] = useAction(saveProfile);
@@ -171,23 +169,20 @@ export default function LoginView({ onLogin, onHome }) {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-paper text-ink flex flex-col">
-      {wide && (
-        <Suspense fallback={null}>
-          <SpiralScene />
-        </Suspense>
-      )}
-      <nav className="relative max-w-[100rem] w-full mx-auto px-4 sm:px-6 lg:px-10 py-5">
+      <nav className="relative max-w-[100rem] w-full mx-auto px-4 sm:px-6 lg:px-10 py-3 lg:py-5">
         <button type="button" onClick={onHome} aria-label="KrishiAI, home" className="min-h-11 cursor-pointer">
           <Logo />
         </button>
       </nav>
 
-      <main className="relative flex-1 flex items-center w-full max-w-[100rem] mx-auto p-4 pb-12 lg:px-10">
+      <DotScene />
+
+      <main className="relative flex-1 flex items-start lg:items-center w-full max-w-[100rem] mx-auto p-4 pb-8 lg:pb-12 lg:px-10">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
-          className="w-full lg:w-[400px] flex flex-col items-center"
+          className="w-full max-w-[28rem] mx-auto lg:mx-0 lg:w-[400px] flex flex-col items-center"
         >
           {otpSent && !needsProfile ? (
             <div className="w-full flex flex-col items-center space-y-3">

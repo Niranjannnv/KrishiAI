@@ -1,6 +1,5 @@
 import { Component, Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
 import { isLoaderOpen } from "../lib/loader.js";
-import { glideIn } from "./glide";
 import "./landing.css";
 
 const Spiral = lazy(() => import("./Spiral"));
@@ -34,8 +33,8 @@ type Scene = { webgl: boolean; small: boolean; still: boolean };
 
 type Props = {
   active?: boolean;
-  /** Called once when the cards can move without a stop. Without it, they open by themselves. */
-  onReady?: () => void;
+  /** Called once when the cards can move without a stop */
+  onReady: () => void;
   onProgress?: (part: number) => void;
 };
 
@@ -48,8 +47,7 @@ export default function SpiralScene({ active = true, onReady, onProgress }: Prop
     if (told.current) return;
     told.current = true;
     setVisible(true);
-    if (onReady) onReady();
-    else if (window.matchMedia(MOVING).matches) glideIn();
+    onReady();
   };
 
   useEffect(() => {
