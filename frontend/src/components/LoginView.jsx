@@ -194,8 +194,8 @@ export default function LoginView({ onLogin, onBack }) {
               )}
 
               <OtpTwofold
-                theme="light"
-                accent="#16A34A"
+                theme="dark"
+                accent="#B9A7FF"
                 destination={otpMode === "email" ? otpEmail.trim() : fullPhone}
                 resendAfter={30}
                 autoFocus

@@ -1,8 +1,20 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Geist";
+  src: url("./landing/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Pixel";
+  src: url("./landing/GeistPixel-Square.woff2") format("woff2");
+  font-display: swap;
+}
+
 /* Every size, colour and timing on the site is set here. Use only these. */
 @theme {
-  --font-main: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-main: "Geist", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
   --default-font-family: var(--font-main);
 
   /* The first screen uses headline, body and label. Title is for headings below it. */
@@ -18,22 +30,23 @@
   --text-label: 0.875rem;
   --text-label--line-height: 1.45;
 
-  --color-paper: #f3f7f4;
-  --color-ink: #0e1a13;
-  --color-soft: #4c5a51;
-  --color-line: #d5ded8;
-  --color-accent: #16a34a;
-  /* The front page only */
   --color-night: #0b0909;
-  --color-day: #e9e6f2;
+  --color-day: #e9e6f2; /* The light part of the front page */
   --color-lavender: #b9a7ff;
-  --font-sans: "Geist", sans-serif;
+
+  --color-paper: var(--color-night);
+  --color-surface: #161318;
+  --color-ink: #f6f4fa;
+  --color-soft: #b8b2c4;
+  --color-line: #37313f;
+  --color-accent: var(--color-lavender);
   --font-pixel: "Geist Pixel", monospace;
   /* Errors and deleting only. It is a safety signal, not decoration. */
-  --color-danger: #b42318;
+  --color-danger: #ff9a90;
 }
 
 :root {
+  color-scheme: dark;
   --time: 150ms;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -50,7 +63,7 @@ body {
 
 @layer components {
 .surface {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border: 1px solid var(--color-line);
 }
 
@@ -89,8 +102,8 @@ body {
 }
 
 .btn {
-  background-color: var(--color-accent);
-  color: #0e1a13;
+  background-color: var(--color-ink);
+  color: var(--color-paper);
 }
 
 .btn-plain {
@@ -139,7 +152,7 @@ body {
 
 @media (hover: hover) {
   .btn:hover:not(:disabled) {
-    background-color: color-mix(in srgb, var(--color-accent) 88%, white);
+    background-color: var(--color-accent);
   }
   .btn-plain:hover:not(:disabled),
   .card-button:hover {

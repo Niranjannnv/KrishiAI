@@ -75,7 +75,7 @@ export default function App() {
 
   if (isAdminRoute) {
     return (
-      <Suspense fallback={<div className="min-h-screen bg-[#070A18] text-paper flex items-center justify-center text-label">Loading Admin...</div>}>
+      <Suspense fallback={<div className="min-h-screen bg-paper text-ink flex items-center justify-center text-label">Loading Admin...</div>}>
         <AdminView onExitAdmin={exitAdminPortal} />
       </Suspense>
     );
