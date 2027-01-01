@@ -5,7 +5,7 @@ import { apiRequest } from "../api";
 import { isFirebaseConfigured, signInWithGooglePopup } from "../firebase";
 import { OtpTwofold } from "../otp-twofold/OtpTwofold";
 import { useAction } from "../lib/useAction";
-import FieldScene from "../landing/FieldScene";
+import WaterDrop from "../landing/WaterDrop";
 import Logo from "./Logo";
 import { StateButton } from "./StateButton";
 
@@ -169,7 +169,7 @@ export default function LoginView({ onLogin, onHome }) {
 
   return (
     <div className="sign-in fixed inset-0 overflow-hidden bg-paper text-ink flex flex-col">
-      <FieldScene />
+      <WaterDrop />
       <nav className="relative max-w-[100rem] w-full mx-auto px-4 sm:px-6 lg:px-10 py-5">
         <button type="button" onClick={onHome} aria-label="KrishiAI, home" className="min-h-11 cursor-pointer">
           <Logo />
