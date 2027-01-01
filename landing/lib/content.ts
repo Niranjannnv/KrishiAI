@@ -18,8 +18,8 @@ export const content = {
   // The middle step comes in first, in yellow
   steps: [
     { title: "Scan a leaf", text: "Take a live photo or upload one from your phone." },
-    { title: "Get the reason", text: "See the likely problem and simple field remedies." },
-    { title: "An officer checks", text: "A person answers before a result is confirmed." },
+    { title: "AI checks it", text: "The AI looks at your photo and names the likely problem." },
+    { title: "Get your answer", text: "See the reason and simple steps to try first." },
     { title: "Plan for weather", text: "Rain and wind advice before you spray." },
     { title: "Keep the report", text: "Save every check as a PDF or an image." },
   ],
