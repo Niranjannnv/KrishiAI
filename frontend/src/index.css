@@ -228,6 +228,18 @@ body {
   }
 }
 
+.farm-banner {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: clamp(10rem, 28vw, 15rem);
+  padding: 1.5rem;
+  border-radius: 1.5rem;
+  background:
+    linear-gradient(to top, rgb(11 9 9 / 0.9), rgb(11 9 9 / 0.1) 80%),
+    url("/home/field.webp") 50% 55% / cover;
+}
+
 /* --- the camera and the "checking" screen ------------------------------------- */
 html:has(.full-screen[open]) {
   overflow: hidden;

@@ -104,6 +104,208 @@
   }
 }
 
+/* --- the longer page below ------------------------------------------------- */
+.display {
+  font-size: clamp(2.25rem, 4.6vw, 4.75rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.scan-story {
+  position: relative;
+  border-radius: 2.5rem 2.5rem 0 0;
+  background: radial-gradient(50rem 40rem at 100% 100%, rgb(110 62 30 / 0.28), transparent 70%) var(--color-night);
+}
+.scan-photo {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 2rem;
+}
+.scan-beam {
+  position: absolute;
+  inset: 0;
+  border-bottom: 3px solid var(--color-lavender);
+  background: linear-gradient(transparent 45%, rgb(185 167 255 / 0.38));
+  display: none;
+}
+.scan-spot {
+  position: absolute;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px rgb(185 167 255 / 0.45);
+}
+
+.crops {
+  position: relative;
+}
+.crops-pin {
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding-block: 6rem;
+}
+.crops-track {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 3vw, 3rem);
+  width: max-content;
+  padding-inline: clamp(1.25rem, 3vw, 2.5rem);
+}
+.crops-track > li {
+  flex-shrink: 0;
+  scroll-snap-align: center;
+}
+.crops-intro {
+  width: min(78vw, 34rem);
+}
+.crop-frame {
+  overflow: hidden;
+  border-radius: 1.75rem;
+}
+.crop-tall .crop-frame {
+  height: min(62svh, 40rem);
+  aspect-ratio: 3 / 4;
+}
+.crop-wide .crop-frame {
+  height: min(46svh, 30rem);
+  aspect-ratio: 4 / 3;
+}
+.crop-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.promise {
+  position: relative;
+  padding: clamp(8rem, 18vw, 16rem) clamp(1.25rem, 3vw, 2.5rem);
+  background: radial-gradient(50rem 34rem at 0% 100%, rgb(110 62 30 / 0.28), transparent 70%) var(--color-night);
+}
+
+.weather {
+  position: relative;
+  background: var(--color-night);
+}
+.weather-pin {
+  position: relative;
+  height: 100svh;
+  min-height: 30rem;
+  overflow: hidden;
+}
+.weather-photo,
+.weather-shade {
+  position: absolute;
+  inset: 0;
+}
+.weather-shade {
+  background: linear-gradient(to top, rgb(11 9 9 / 0.88), rgb(11 9 9 / 0.35) 65%, rgb(11 9 9 / 0.2));
+}
+.weather-copy {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  max-width: 100rem;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 4vw, 4rem) clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.language {
+  min-height: 3.25rem;
+  padding-inline: 1.75rem;
+  border: 1px solid rgb(11 9 9 / 0.35);
+  border-radius: 999px;
+  font-size: var(--text-body);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--time) var(--ease), color var(--time) var(--ease);
+}
+.language[aria-pressed="true"] {
+  background: var(--color-night);
+  color: white;
+}
+.turn {
+  perspective: 1400px;
+}
+.turn-inner {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 900ms cubic-bezier(0.65, 0, 0.2, 1);
+}
+.turn-side {
+  grid-area: 1 / 1;
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-radius: 2rem;
+  background: var(--color-night);
+  color: white;
+  font-size: var(--text-body);
+  backface-visibility: hidden;
+}
+.turn-back {
+  transform: rotateY(180deg);
+}
+
+.question {
+  border-top: 1px solid rgb(11 9 9 / 0.2);
+}
+.question:last-child {
+  border-bottom: 1px solid rgb(11 9 9 / 0.2);
+}
+.question summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.25rem;
+  font-size: var(--text-title);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  list-style: none;
+  cursor: pointer;
+}
+.question summary::-webkit-details-marker {
+  display: none;
+}
+.question-mark {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+  transition: rotate 300ms var(--ease);
+}
+.question[open] .question-mark {
+  rotate: 45deg;
+}
+
+.ending {
+  position: relative;
+  margin-top: -2.5rem;
+  border-radius: 2.5rem 2.5rem 0 0;
+  overflow: hidden;
+  background: radial-gradient(60rem 36rem at 0% 0%, rgb(110 62 30 / 0.3), transparent 70%) var(--color-night);
+}
+.wordmark {
+  margin-block: 3rem 1rem;
+  background: url("/home/golden.webp") 50% 60% / 115% auto;
+  background-clip: text;
+  color: transparent;
+  font-size: min(27.5vw, 29rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+}
+
 /* --- with movement: both sections share one pinned screen --- */
 .moving .top-bar {
   position: fixed;
@@ -156,7 +358,53 @@
   bottom: 15svh;
 }
 
+.moving .scan-beam {
+  display: block;
+}
+.moving .scan-story {
+  height: 340svh;
+}
+.moving .scan-pin {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  padding-block: 5.5rem 1.5rem;
+}
+.moving .weather {
+  height: 260svh;
+}
+.moving .weather-pin {
+  position: sticky;
+  top: 0;
+}
+@media (min-width: 768px) {
+  .moving .crops-pin {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    height: 100svh;
+    overflow: hidden;
+    padding-block: 4rem 0;
+  }
+  .moving .crops-intro {
+    margin-right: 4vw;
+  }
+  .moving .crop-low {
+    translate: 0 3svh;
+  }
+  /* A little wider than its frame, so it can drift inside it */
+  .moving .crop-image {
+    width: 118%;
+    max-width: none;
+    margin-left: -9%;
+  }
+}
+
 @media (max-width: 767px) {
+  .scan-photo {
+    width: min(100%, calc(36svh + 3rem));
+  }
   .canvas {
     bottom: 42%;
     mask-image: linear-gradient(black 78%, transparent);
@@ -179,6 +427,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .turn-inner,
+  .question-mark {
+    transition: none;
+  }
   .loader {
     animation: none;
   }

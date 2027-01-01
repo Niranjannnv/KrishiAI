@@ -28,7 +28,7 @@ export default function Header({ goTo, onSignIn }: Props) {
         </a>
         <nav
           aria-label="Main"
-          className="nav-links absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 text-white/75 md:flex"
+          className="nav-links absolute left-1/2 hidden -translate-x-1/2 items-center gap-5 text-white/75 md:flex lg:gap-8"
         >
           {content.links.map((link) => (
             <a key={link.text} href={link.href} onClick={goTo} className="transition-colors hover:text-white">
@@ -39,14 +39,14 @@ export default function Header({ goTo, onSignIn }: Props) {
         <button
           type="button"
           onClick={onSignIn}
-          className="nav-login cursor-pointer relative mr-6 ml-auto hidden text-white/75 transition-colors hover:text-white md:block"
+          className="nav-login cursor-pointer relative mr-6 ml-auto hidden text-white/75 transition-colors hover:text-white lg:block"
         >
           {content.login}
         </button>
         <button
           type="button"
           onClick={onSignIn}
-          className="nav-button cursor-pointer relative mr-12 ml-auto rounded-full bg-white px-4 py-2.5 text-night transition-colors hover:bg-day md:mr-0 md:ml-0"
+          className="nav-button cursor-pointer relative mr-12 ml-auto rounded-full bg-white px-4 py-2.5 text-night transition-colors hover:bg-day md:mr-0 lg:ml-0"
         >
           {content.button}
         </button>
