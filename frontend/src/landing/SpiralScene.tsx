@@ -1,6 +1,5 @@
 import { Component, Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
-import { motion } from "./motion";
-import { openFan } from "./openFan";
+import { glideIn } from "./glide";
 import "./landing.css";
 
 const Spiral = lazy(() => import("./Spiral"));
@@ -49,11 +48,10 @@ export default function SpiralScene({ active = true, onReady, onProgress }: Prop
     told.current = true;
     setVisible(true);
     if (onReady) onReady();
-    else if (window.matchMedia(MOVING).matches) openFan();
+    else if (window.matchMedia(MOVING).matches) glideIn();
   };
 
   useEffect(() => {
-    motion.spread = 0;
     setScene({
       webgl: hasWebGL(),
       small: window.matchMedia("(max-width: 767px)").matches,

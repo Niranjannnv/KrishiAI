@@ -8,7 +8,7 @@ import Header, { Arrow, type GoTo } from "./Header";
 import Headline from "./Headline";
 import Languages from "./Languages";
 import LeafScan from "./LeafScan";
-import { openFan } from "./openFan";
+import { glideIn } from "./glide";
 import SpiralScene, { MOVING } from "./SpiralScene";
 import Sketches from "./Sketches";
 import StepCards from "./StepCards";
@@ -43,10 +43,10 @@ export default function Landing({ onSignIn }: { onSignIn: () => void }) {
       playIntro();
     }
   }, [playIntro]);
-  // The cards open while the letters play, so the first screen is never empty
+  // The cards glide in while the letters play, so the first screen is never empty
   const cardsReady = useCallback(async () => {
     await show();
-    if (document.documentElement.classList.contains("moving")) openFan();
+    if (document.documentElement.classList.contains("moving")) glideIn();
   }, [show]);
   useEffect(() => {
     const limit = setTimeout(show, 12000);
