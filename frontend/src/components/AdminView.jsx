@@ -26,6 +26,7 @@ import { useAction } from "../lib/useAction";
 import "../glass-admin.css";
 
 const LOOKS = [
+  { id: "night", label: "Night" },
   { id: "aurora", label: "Aurora" },
   { id: "daylight", label: "Daylight" },
   { id: "sunset", label: "Sunset" },
@@ -38,7 +39,7 @@ export default function AdminView({ onExitAdmin }) {
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
 
-  const [look, setLook] = useState("aurora");
+  const [look, setLook] = useState("night");
   const [tab, setTab] = useState("overview");
   const [meds, setMeds] = useState([]);
   const [warnings, setWarnings] = useState([]);
@@ -254,7 +255,7 @@ export default function AdminView({ onExitAdmin }) {
               type="submit"
               state={unlockState}
               busyText="Verifying multi-hash..."
-              className="w-full h-11 rounded-2xl font-semibold text-label text-white cursor-pointer transition disabled:opacity-50"
+              className="w-full h-11 rounded-2xl font-semibold text-label text-(--ga-on-accent) cursor-pointer transition disabled:opacity-50"
               style={{ background: "var(--ga-accent)" }}
             >
               Unlock Admin Dashboard
@@ -346,7 +347,7 @@ export default function AdminView({ onExitAdmin }) {
                   className="px-2.5 py-1 rounded-lg text-label font-medium cursor-pointer transition"
                   style={{
                     background: look === l.id ? "var(--ga-accent)" : "var(--ga-well)",
-                    color: look === l.id ? "#ffffff" : "var(--ga-ink2)",
+                    color: look === l.id ? "var(--ga-on-accent)" : "var(--ga-ink2)",
                   }}
                 >
                   {l.label}
@@ -558,7 +559,7 @@ export default function AdminView({ onExitAdmin }) {
                 <button
                   type="button"
                   onClick={() => setShowAddMed(!showAddMed)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-label font-semibold text-white cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-label font-semibold text-(--ga-on-accent) cursor-pointer"
                   style={{ background: "var(--ga-accent)" }}
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -628,7 +629,7 @@ export default function AdminView({ onExitAdmin }) {
                   <StateButton
                     type="submit"
                     state={medicineState}
-                    className="rounded-xl font-semibold text-white py-2 cursor-pointer"
+                    className="rounded-xl font-semibold text-(--ga-on-accent) py-2 cursor-pointer"
                     style={{ background: "var(--ga-up)" }}
                   >
                     Save Entry
@@ -674,7 +675,7 @@ export default function AdminView({ onExitAdmin }) {
                           {!m.expert_signed_off && (
                             <ActionButton
                               action={() => handleSignOff(m.id)}
-                              className="px-3 py-1.5 rounded-xl text-label font-medium text-white cursor-pointer"
+                              className="px-3 py-1.5 rounded-xl text-label font-medium text-(--ga-on-accent) cursor-pointer"
                               style={{ background: "var(--ga-accent)" }}
                             >
                               Expert Sign-off
@@ -777,7 +778,7 @@ export default function AdminView({ onExitAdmin }) {
                 <StateButton
                   type="submit"
                   state={passwordState}
-                  className="px-5 py-2.5 rounded-xl text-label font-semibold text-white cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl text-label font-semibold text-(--ga-on-accent) cursor-pointer"
                   style={{ background: "var(--ga-accent)" }}
                 >
                   Update Multi-Hashed Password

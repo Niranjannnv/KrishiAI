@@ -1,12 +1,18 @@
 import { CheckCircle2 } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 import { content } from "./content";
+import Crops from "./Crops";
+import Ending, { Questions } from "./Ending";
 import Header, { Arrow, type GoTo } from "./Header";
 import Headline from "./Headline";
+import Languages from "./Languages";
+import LeafScan from "./LeafScan";
 import SpiralScene, { MOVING } from "./SpiralScene";
 import StepCards from "./StepCards";
 import { useIntro } from "./useIntro";
+import { useMoreScenes } from "./useMoreScenes";
 import { useScrollScene } from "./useScrollScene";
+import Weather from "./Weather";
 
 export default function Landing({ onSignIn }: { onSignIn: () => void }) {
   const root = useRef<HTMLDivElement>(null);
@@ -19,6 +25,7 @@ export default function Landing({ onSignIn }: { onSignIn: () => void }) {
   }, []);
   useIntro(root);
   const { drawing, scrollToSteps, scrollTo } = useScrollScene(root);
+  useMoreScenes(root);
 
   const goTo: GoTo = (event) => {
     const href = event.currentTarget.getAttribute("href");
@@ -64,16 +71,38 @@ export default function Landing({ onSignIn }: { onSignIn: () => void }) {
           </section>
         </div>
 
-        <section id="about-plan" className="on-day bg-day px-5 pt-24 pb-16 text-night md:px-10">
+        <LeafScan />
+        <Crops />
+        <section className="promise">
+          <p className="display mx-auto max-w-[84rem]">
+            {content.promise.split(" ").map((word, i) => (
+              <span key={i} className="promise-word">
+                {word}{" "}
+              </span>
+            ))}
+          </p>
+        </section>
+        <Weather />
+        <Languages />
+
+        <section id="about-plan" className="on-day relative bg-day px-5 pt-16 pb-24 text-night md:px-10">
           <div className="mx-auto grid max-w-[84rem] items-center gap-10 md:grid-cols-2 md:gap-16">
-            <img
-              src="/images/kerala-hero.jpg"
-              alt="Green paddy fields and coconut palms in Kerala"
-              loading="lazy"
-              className="aspect-[4/3] w-full rounded-3xl object-cover"
-            />
-            <div className="space-y-5">
-              <h2 className="text-title font-semibold tracking-tight">{content.about.title}</h2>
+            <div className="about-photos relative pb-16 md:pb-24">
+              <img
+                src="/home/kerala-hero.webp"
+                alt="Green paddy fields and coconut palms in Kerala"
+                loading="lazy"
+                className="aspect-[4/3] w-[88%] rounded-3xl object-cover"
+              />
+              <img
+                src="/home/smart-scan.webp"
+                alt="A farmer takes a photo of a leaf with a phone"
+                loading="lazy"
+                className="about-front absolute right-0 bottom-0 aspect-[4/3] w-1/2 rounded-3xl border-8 border-day object-cover"
+              />
+            </div>
+            <div data-rise className="space-y-5">
+              <h2 className="display">{content.about.title}</h2>
               {content.about.text.map((text) => (
                 <p key={text} className="text-body text-night/75">
                   {text}
@@ -90,28 +119,10 @@ export default function Landing({ onSignIn }: { onSignIn: () => void }) {
             </div>
           </div>
         </section>
+        <Questions />
       </main>
 
-      <footer className="on-day relative flex flex-wrap justify-between gap-x-8 gap-y-3 bg-day px-5 py-10 text-label text-night/75 md:px-10">
-        <p>
-          Rice leaf photos:{" "}
-          <a className="underline" href="https://huggingface.co/datasets/Project-AgML/rice_leaf_disease_classification_bd">
-            IoT-RiceMobileNet leaf set
-          </a>{" "}
-          by Masud et al.,{" "}
-          <a className="underline" href="https://creativecommons.org/licenses/by/4.0/">
-            CC BY 4.0
-          </a>
-          , cropped.
-        </p>
-        <nav aria-label="Footer" className="flex gap-6">
-          {content.links.map((link) => (
-            <a key={link.text} href={link.href} onClick={goTo} className="hover:underline">
-              {link.text}
-            </a>
-          ))}
-        </nav>
-      </footer>
+      <Ending goTo={goTo} onSignIn={onSignIn} />
     </div>
   );
 }

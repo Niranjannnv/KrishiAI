@@ -160,6 +160,15 @@ export default function FarmerView({ token, user, onLangChange }) {
 
   return (
     <div className="max-w-3xl mx-auto p-4 space-y-6">
+      <header className="farm-banner">
+        <h1 className="text-title font-semibold text-white">
+          {lang === "ml" ? "നമസ്കാരം" : "Hello"}, {user.display_name}
+        </h1>
+        <p className="mt-1 text-body text-white/90">
+          {lang === "ml" ? "കേടായ ഒരു ഇലയുടെ ഫോട്ടോ എടുക്കുക." : "Take a photo of one sick leaf."}
+        </p>
+      </header>
+
       {/* Language Switch */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}

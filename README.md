@@ -6,6 +6,7 @@ A safety-first agricultural assistant for Kerala supporting **Rice**, **Banana**
 The dark front page with the 3D card spiral is in `frontend/src/landing/`.
 - Words, links and card titles: `content.ts`
 - Card pictures: `frontend/public/cards/01.webp` to `24.webp`, 512 x 768. A missing one becomes a colour gradient.
+- Large photos of the sections below the spiral: `frontend/public/home/`. Their scroll movement: `useMoreScenes.ts`.
 - Shape of the spiral: `spiral.ts`. Intro: `useIntro.ts`. Scroll steps, in percent: `useScrollScene.ts`.
 - `frontend/public/fan.webp` is the still picture used without 3D. Make a new one after you change the cards.
 
@@ -13,8 +14,8 @@ Every screen shares the sizes, colours and font set at the top of `frontend/src/
 
 **Photos:** the two sick rice leaves and the healthy rice leaf are from the
 [IoT-RiceMobileNet rice leaf set](https://huggingface.co/datasets/Project-AgML/rice_leaf_disease_classification_bd)
-by Masud et al. (2026), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cropped. Sixteen more are CC0
-photos from Wikimedia Commons and iNaturalist, found in
+by Masud et al. (2026), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cropped. The crop and field photos
+added with them are CC0 photos from Wikimedia Commons and iNaturalist, found in
 [PD12M](https://huggingface.co/datasets/Spawning/PD12M).
 
 ## Architecture

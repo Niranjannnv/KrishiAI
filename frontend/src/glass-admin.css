@@ -15,6 +15,7 @@
   --ga-line: rgba(255, 255, 255, 0.09);
   --ga-well: rgba(255, 255, 255, 0.07);
   --ga-accent: #8c7dff;
+  --ga-on-accent: #ffffff;
   --ga-accent2: #3dd6f0;
   --ga-up: #34d399;
   --ga-down: #ff5a6e;
@@ -33,6 +34,23 @@
   background: var(--ga-base);
   color: var(--ga-ink);
   transition: background-color 0.6s ease, color 0.6s ease;
+}
+
+/* The same colours as the rest of the site */
+.ga-shell[data-look='night'] {
+  --ga-base: #0b0909;
+  --ga-l1: #4a2a15;
+  --ga-l2: #3a3160;
+  --ga-l3: #2a1a10;
+  --ga-glass: rgba(22, 19, 24, 0.72);
+  --ga-glass-strong: rgba(22, 19, 24, 0.9);
+  --ga-ink: #f6f4fa;
+  --ga-ink2: #b8b2c4;
+  --ga-ink3: #9a93a8;
+  --ga-accent: #b9a7ff;
+  --ga-accent2: #e9e6f2;
+  --ga-on-accent: #0b0909;
+  --ga-down: #ff9a90;
 }
 
 .ga-shell[data-look='daylight'] {
@@ -91,6 +109,7 @@
   --ga-glass: rgba(28, 28, 32, 0.55);
   --ga-glass-strong: rgba(22, 22, 26, 0.72);
   --ga-accent: #e4e4e7;
+  --ga-on-accent: #0b0909;
   --ga-accent2: #a1a1aa;
   --ga-up: #34d399;
 }
