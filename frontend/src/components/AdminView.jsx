@@ -209,7 +209,7 @@ export default function AdminView({ onExitAdmin }) {
                 <Lock className="w-5 h-5" style={{ color: "var(--ga-accent)" }} />
               </div>
               <div>
-                <h1 className="text-body font-semibold">KrishiAI Admin Portal</h1>
+                <h1 className="text-body font-semibold">Admin page</h1>
                 <p className="text-label" style={{ color: "var(--ga-ink2)" }}>
                   Multi-hashed protected console
                 </p>
@@ -366,12 +366,12 @@ export default function AdminView({ onExitAdmin }) {
         </aside>
 
         {/* Main Glass Content */}
-        <main className="lg:col-span-9 space-y-5">
+        <main className="min-w-0 lg:col-span-9 space-y-5">
           {/* Top Bar */}
           <div className="ga-glass-card rounded-[22px] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h1 className="text-body font-semibold">
-                {navItems.find((n) => n.id === tab)?.label}
+                Admin page: {navItems.find((n) => n.id === tab)?.label}
               </h1>
               <p className="text-label" style={{ color: "var(--ga-ink2)" }}>
                 Kerala Farm Assistant · Live Telemetry &amp; Safety Controls

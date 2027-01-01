@@ -1,15 +1,14 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { apiRequest } from "../api";
 import { isFirebaseConfigured, signInWithGooglePopup } from "../firebase";
 import { OtpTwofold } from "../otp-twofold/OtpTwofold";
 import { useAction } from "../lib/useAction";
+import { useSeenScreen } from "../lib/useSeenScreen";
 import WaterDrop from "../landing/WaterDrop";
 import Logo from "./Logo";
 import { StateButton } from "./StateButton";
-
-// Only laptops show the card spiral, so phones never download it
 
 function GoogleMark() {
   return (
@@ -34,7 +33,10 @@ function GoogleMark() {
   );
 }
 
-export default function LoginView({ onLogin, onHome }) {
+/** Two pages: the address of the farmer, then the code (`codeStep`). */
+export default function LoginView({ codeStep, onCode, onNoCode, onLogin, onHome }) {
+  const page = useRef(null);
+  useSeenScreen(page);
   const [otpMode, setOtpMode] = useState("email"); // "email" | "phone"
   const [otpEmail, setOtpEmail] = useState("");
   const [phoneDigits, setPhoneDigits] = useState("");
@@ -47,6 +49,11 @@ export default function LoginView({ onLogin, onHome }) {
   const [age, setAge] = useState("");
   const [error, setError] = useState("");
   const verifiedPayloadRef = useRef(null);
+
+  // The code page was opened without a code, for example after a reload
+  useEffect(() => {
+    if (codeStep && !otpSent) onNoCode();
+  }, [codeStep, otpSent]);
 
   const fullPhone = `+91${phoneDigits.replace(/\D/g, "").slice(0, 10)}`;
 
@@ -94,6 +101,7 @@ export default function LoginView({ onLogin, onHome }) {
       const res = await apiRequest(endpoint, { method: "POST", body: payload });
       setOtpSent(true);
       setDevOtpHint(res.dev_otp || "");
+      onCode();
     } catch (err) {
       setError(err.message);
       return false;
@@ -168,7 +176,7 @@ export default function LoginView({ onLogin, onHome }) {
   }
 
   return (
-    <div className="sign-in fixed inset-0 overflow-hidden bg-paper text-ink flex flex-col">
+    <div ref={page} className="sign-in fixed inset-0 overflow-hidden bg-paper text-ink flex flex-col">
       <WaterDrop />
       <nav className="relative max-w-[100rem] w-full mx-auto px-4 sm:px-6 lg:px-10 py-5">
         <button type="button" onClick={onHome} aria-label="KrishiAI, home" className="min-h-11 cursor-pointer">
@@ -183,7 +191,7 @@ export default function LoginView({ onLogin, onHome }) {
           transition={{ duration: 0.4 }}
           className="w-full max-w-[28rem] m-auto lg:mx-0 lg:w-[400px] flex flex-col items-center"
         >
-          {otpSent && !needsProfile ? (
+          {codeStep && otpSent && !needsProfile ? (
             <div className="w-full flex flex-col items-center space-y-3">
               {devOtpHint && (
                 <div className="px-4 py-2 rounded-full bg-paper border border-line text-label text-ink">
@@ -204,12 +212,8 @@ export default function LoginView({ onLogin, onHome }) {
 
               <button
                 type="button"
-                onClick={() => {
-                  setOtpSent(false);
-                  setDevOtpHint("");
-                  setError("");
-                }}
-                className="rounded-full bg-night/75 px-4 link"
+                onClick={() => window.history.back()}
+                className="change-address rounded-full bg-night/75 px-4 link"
               >
                 <ArrowLeft className="arrow arrow-back" />
                 Change email / mobile number
@@ -217,7 +221,7 @@ export default function LoginView({ onLogin, onHome }) {
             </div>
           ) : (
             <div className="w-full max-w-[400px] glass-card rounded-2xl p-7 sm:p-8 space-y-5">
-              {needsProfile ? (
+              {codeStep && needsProfile ? (
                 <form onSubmit={submit(runProfile)} className="space-y-4">
                   <div className="space-y-1 text-center">
                     <h2 className="text-title font-semibold text-ink">
@@ -283,7 +287,7 @@ export default function LoginView({ onLogin, onHome }) {
                     <h1 className="text-title font-semibold text-ink">
                       Sign in to KrishiAI
                     </h1>
-                    <p className="text-label text-soft">
+                    <p className="less text-label text-soft">
                       Continue with Google or verify with an OTP
                     </p>
                   </div>
@@ -295,12 +299,12 @@ export default function LoginView({ onLogin, onHome }) {
                   )}
 
                   {/* Single Google Box with official Google logo */}
-                  <StateButton state={googleState} onClick={() => runGoogle()} className="btn-plain w-full">
+                  <StateButton state={googleState} onClick={() => runGoogle()} className="less btn-plain w-full">
                     <GoogleMark />
                     <span>Continue with Google</span>
                   </StateButton>
 
-                  <div className="relative flex py-1 items-center">
+                  <div className="less relative flex py-1 items-center">
                     <div className="flex-grow border-t border-line" />
                     <span className="flex-shrink mx-3 text-label text-soft uppercase font-medium">
                       or use an OTP

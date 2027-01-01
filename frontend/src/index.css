@@ -423,6 +423,28 @@ input[type='number'] {
     margin-block-end: 0.75rem;
   }
 }
+/* The keyboard is open: show only what the farmer needs for writing */
+.sign-in[data-keyboard] {
+  bottom: auto;
+}
+.sign-in[data-keyboard] :is(.less, .change-address, .tf__brand) {
+  display: none;
+}
+.sign-in[data-keyboard] nav {
+  padding-block: 0;
+}
+.sign-in[data-keyboard] main {
+  padding-block: 0 0.5rem;
+}
+.sign-in[data-keyboard] .glass-card {
+  padding: 1rem 1.25rem;
+}
+.sign-in[data-keyboard] .glass-card > :not(:last-child) {
+  margin-block-end: 0.75rem;
+}
+.sign-in[data-keyboard] .tf__card {
+  padding-block: 1.125rem 1rem;
+}
 /* iPhones zoom the page when a field's text is smaller than 16px */
 @media (pointer: coarse) {
   .sign-in input {
