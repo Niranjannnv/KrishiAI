@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { content } from "./content";
+import Sketches from "./Sketches";
 
 /** The same answer in two languages. The card turns over when the language changes. */
 export default function Languages() {
@@ -7,6 +8,7 @@ export default function Languages() {
   const [shown, setShown] = useState(0);
   return (
     <section className="on-day relative bg-day px-5 py-24 text-night md:px-10 md:py-40">
+      <Sketches name="languages" />
       <div className="mx-auto grid max-w-[84rem] items-center gap-12 md:grid-cols-2 md:gap-16">
         <div data-rise>
           <h2 className="display">{title}</h2>

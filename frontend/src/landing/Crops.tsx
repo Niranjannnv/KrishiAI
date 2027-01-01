@@ -1,4 +1,5 @@
 import { content } from "./content";
+import Sketches from "./Sketches";
 
 /** Large photos side by side. Laptops slide them with the scroll, phones with a finger. */
 export default function Crops() {
@@ -6,6 +7,7 @@ export default function Crops() {
   return (
     <section id="crops" className="crops on-day bg-day text-night">
       <div className="crops-pin" tabIndex={0} role="region" aria-label="Crop photos">
+        <Sketches name="crops" />
         <ul className="crops-track">
           <li className="crops-intro">
             <h2 className="display">{title}</h2>

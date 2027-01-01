@@ -8,6 +8,7 @@ import Headline from "./Headline";
 import Languages from "./Languages";
 import LeafScan from "./LeafScan";
 import SpiralScene, { MOVING } from "./SpiralScene";
+import Sketches from "./Sketches";
 import StepCards from "./StepCards";
 import { useIntro } from "./useIntro";
 import { useMoreScenes } from "./useMoreScenes";
@@ -50,7 +51,7 @@ export default function Landing({ onSignIn }: { onSignIn: () => void }) {
                   type="button"
                   data-intro="late"
                   onClick={onSignIn}
-                  className="cursor-pointer mt-6 inline-flex items-center gap-4 rounded-full bg-white py-2 pr-2 pl-6 font-medium text-night transition-colors hover:bg-day md:mt-8"
+                  className="cursor-pointer mt-6 inline-flex items-center gap-4 rounded-full bg-white py-2 pr-2 pl-6 font-medium text-night transition-colors hover:bg-white/85 md:mt-8"
                 >
                   {content.button}
                   <Arrow />
@@ -62,6 +63,7 @@ export default function Landing({ onSignIn }: { onSignIn: () => void }) {
           <div className="rise" />
 
           <section id="how-it-works" className="scene-steps on-day">
+            <Sketches name="steps" />
             <div className="phrases text-center font-semibold tracking-[-0.055em]">
               <p className="phrase phrase-copy" aria-hidden="true">{content.second}</p>
               <h2 className="phrase mb-10 md:mb-16">{content.second}</h2>

@@ -1,9 +1,11 @@
 import { content } from "./content";
+import Sketches from "./Sketches";
 import { Arrow, type GoTo } from "./Header";
 
 export function Questions() {
   return (
     <section id="questions" className="on-day relative bg-day px-5 pt-16 pb-28 text-night md:px-10 md:pb-40">
+      <Sketches name="questions" />
       <div className="mx-auto grid max-w-[84rem] gap-10 md:grid-cols-[1fr_1.4fr] md:gap-16">
         <h2 data-rise className="display">{content.questions.title}</h2>
         <div data-rise>
@@ -35,7 +37,7 @@ export default function Ending({ goTo, onSignIn }: { goTo: GoTo; onSignIn: () =>
           <button
             type="button"
             onClick={onSignIn}
-            className="inline-flex cursor-pointer items-center gap-4 rounded-full bg-white py-2 pr-2 pl-6 text-body font-medium text-night transition-colors hover:bg-day"
+            className="inline-flex cursor-pointer items-center gap-4 rounded-full bg-white py-2 pr-2 pl-6 text-body font-medium text-night transition-colors hover:bg-white/85"
           >
             {content.button}
             <Arrow />

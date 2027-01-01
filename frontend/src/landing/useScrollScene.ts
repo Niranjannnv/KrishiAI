@@ -111,6 +111,9 @@ export function useScrollScene(root: RefObject<HTMLElement | null>) {
           70
         );
 
+      // 76-98: the pencil sketches draw themselves
+      scene.from(".scene-steps .sketch-line", { strokeDashoffset: 1, duration: 10, stagger: { amount: 12 } }, 76);
+
       // 85-100: the step cards rise, the middle one first
       scene.fromTo(
         ".step-mover",

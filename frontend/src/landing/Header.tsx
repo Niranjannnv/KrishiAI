@@ -46,7 +46,7 @@ export default function Header({ goTo, onSignIn }: Props) {
         <button
           type="button"
           onClick={onSignIn}
-          className="nav-button cursor-pointer relative mr-12 ml-auto rounded-full bg-white px-4 py-2.5 text-night transition-colors hover:bg-day md:mr-0 lg:ml-0"
+          className="nav-button cursor-pointer relative mr-12 ml-auto rounded-full bg-white px-4 py-2.5 text-night transition-colors hover:bg-white/85 md:mr-0 lg:ml-0"
         >
           {content.button}
         </button>
