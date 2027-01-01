@@ -319,7 +319,7 @@ def get_current_user(authorization: str | None = Header(default=None)) -> dict:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Missing authentication token.")
 
     token = authorization.removeprefix("Bearer ").strip()
-    if settings.demo_mode and token in ("demo-farmer", "demo-officer", "demo-admin"):
+    if settings.demo_mode and token in ("demo-farmer", "demo-admin"):
         uid = token
     else:
         uid = verify_session_token(token)
@@ -331,10 +331,10 @@ def get_current_user(authorization: str | None = Header(default=None)) -> dict:
         if not row:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="User account not registered.")
         user = dict(row)
-        if user["role"] in ("officer", "admin") and uid.startswith("phone-"):
+        if user["role"] == "admin" and uid.startswith("phone-"):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Officers and admins cannot sign in with a phone number.",
+                detail="Admins cannot sign in with a phone number.",
             )
         return user
 

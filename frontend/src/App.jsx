@@ -5,7 +5,6 @@ import Logo from "./components/Logo";
 import LoginView from "./components/LoginView";
 
 const FarmerView = lazy(() => import("./components/FarmerView"));
-const OfficerQueue = lazy(() => import("./components/OfficerQueue"));
 const AdminView = lazy(() => import("./components/AdminView"));
 
 export default function App() {
@@ -127,16 +126,12 @@ export default function App() {
 
       <main className="py-4">
         <Suspense fallback={<div className="max-w-3xl mx-auto p-6 text-center text-sm text-[#0A0A0B]/60">Loading workspace...</div>}>
-          {user.role === "officer" ? (
-            <OfficerQueue token={token} />
-          ) : (
-            <FarmerView
-              key={user.uid}
-              token={token}
-              user={user}
-              onLangChange={(l) => setUser({ ...user, preferred_lang: l })}
-            />
-          )}
+          <FarmerView
+            key={user.uid}
+            token={token}
+            user={user}
+            onLangChange={(l) => setUser({ ...user, preferred_lang: l })}
+          />
         </Suspense>
       </main>
     </div>
