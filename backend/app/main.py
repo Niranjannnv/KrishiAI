@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
 from app.db import init_db
-from app.routers import admin, auth, checks, officer
+from app.routers import admin, auth, checks
 
 
 @asynccontextmanager
@@ -36,7 +36,6 @@ app.add_middleware(
 
 app.include_router(auth.router)
 app.include_router(checks.router)
-app.include_router(officer.router)
 app.include_router(admin.router)
 
 settings.require_private_secrets()

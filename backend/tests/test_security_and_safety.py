@@ -75,7 +75,7 @@ def ai_says(monkeypatch):
 # Login
 
 
-@pytest.mark.parametrize("token", ["demo-admin", "demo-officer", "demo-farmer"])
+@pytest.mark.parametrize("token", ["demo-admin", "demo-farmer"])
 def test_demo_logins_are_refused_in_production(production, token):
     assert client.get("/api/auth/me", headers=bearer(token)).status_code == 401
 
@@ -172,13 +172,13 @@ def test_email_codes_have_an_hourly_limit():
     assert codes == [200] * 5 + [429]
 
 
-def test_phone_only_account_cannot_act_as_officer(production):
+def test_phone_only_account_cannot_act_as_admin(production):
     with get_db() as conn:
         conn.execute(
-            "INSERT OR IGNORE INTO users (uid, display_name, role, created_at) VALUES ('phone-officer', 'P', 'officer', '2026')"
+            "INSERT OR IGNORE INTO users (uid, display_name, role, created_at) VALUES ('phone-admin', 'P', 'admin', '2026')"
         )
-    token = auth.create_session_token("phone-officer")
-    assert client.get("/api/officer/queue", headers=bearer(token)).status_code == 403
+    token = auth.create_session_token("phone-admin")
+    assert client.get("/api/admin/metrics", headers=bearer(token)).status_code == 403
 
 
 def test_health_page_does_not_show_internal_errors():
@@ -284,20 +284,38 @@ def test_ai_error_does_not_reach_the_farmer(monkeypatch):
         ("Tomato", ("not sure", 0.0)),
     ],
 )
-def test_doubtful_photo_goes_to_an_officer(ai_says, crop, local):
+def test_doubtful_photo_gets_the_ai_answer_at_once_without_medicine(ai_says, crop, local):
     ai_says(crop=crop, local=local)
     body = send_photo().json()
-    assert body["status"] == "pending_officer"
-    assert "not confirmed" in body["problem"]
-    assert body["treatment"]["type"] == "pending_officer"
-    queue = client.get("/api/officer/queue", headers=bearer("demo-officer")).json()
-    assert body["id"] in [q["id"] for q in queue]
+    assert body["status"] == "ai_answer"
+    assert body["problem"].endswith("(likely)")
+    assert body["treatment"]["type"] == "ai_answer"
+    assert "can be wrong" in body["treatment"]["message"]
+    assert body["remedies"] == ["Remove sick leaves."]
+    assert "officer" not in str(body).lower()
 
 
-def test_unconfirmed_healthy_is_not_shown_as_all_clear(ai_says):
+def test_likely_healthy_is_not_shown_as_all_clear(ai_says):
     ai_says(problem="Healthy")
     body = send_photo().json()
-    assert body["treatment"]["type"] == "pending_officer"
+    assert body["treatment"]["type"] == "ai_answer"
+    assert "look at the plant again" in body["treatment"]["message"]
+
+
+def test_no_answer_asks_for_a_new_photo(ai_says):
+    ai_says(problem="not sure")
+    body = send_photo().json()
+    assert body["problem"] == "Not clear from this photo"
+    assert "new photo" in body["treatment"]["message"]
+
+
+def test_old_photo_that_waited_for_an_officer_now_shows_the_ai_answer(ai_says):
+    ai_says()
+    check_id = send_photo().json()["id"]
+    with get_db() as conn:
+        conn.execute("UPDATE photo_checks SET status = 'pending_officer' WHERE id = ?", (check_id,))
+    mine = client.get("/api/checks/mine", headers=bearer("demo-farmer")).json()
+    assert next(c for c in mine if c["id"] == check_id)["status"] == "ai_answer"
 
 
 def test_answer_is_confirmed_when_both_ais_agree_and_are_sure(ai_says):
@@ -307,32 +325,11 @@ def test_answer_is_confirmed_when_both_ais_agree_and_are_sure(ai_says):
     assert body["problem"] == "Blast"
 
 
-def test_officer_can_answer_a_rice_photo_and_old_advice_is_dropped(ai_says):
-    ai_says()
-    check_id = send_photo().json()["id"]
-    url = f"/api/officer/queue/{check_id}/resolve"
-    assert client.post(url, headers=bearer("demo-officer"), json={"final_diagnosis": "Nonsense"}).status_code == 400
-    assert client.post(url, headers=bearer("demo-officer"), json={"final_diagnosis": "Brown Spot"}).status_code == 200
-    mine = client.get("/api/checks/mine", headers=bearer("demo-farmer")).json()
-    row = next(c for c in mine if c["id"] == check_id)
-    assert row["status"] == "officer_resolved"
-    assert row["problem"] == "Brown Spot"
-    assert row["reason"] == "" and row["remedies"] == []
-
-
-def test_officer_can_answer_other_crops_from_the_choices_given(ai_says):
-    ai_says(crop="Tomato", problem="Early Blight")
-    check_id = send_photo().json()["id"]
-    queue = client.get("/api/officer/queue", headers=bearer("demo-officer")).json()
-    choices = next(q for q in queue if q["id"] == check_id)["choices"]
-    assert choices == ["Early Blight", "Healthy", "Not on our list", "Photo not clear"]
-    res = client.post(
-        f"/api/officer/queue/{check_id}/resolve",
-        headers=bearer("demo-officer"), json={"final_diagnosis": "Early Blight"},
-    )
-    assert res.status_code == 200
-    mine = client.get("/api/checks/mine", headers=bearer("demo-farmer")).json()
-    assert next(c for c in mine if c["id"] == check_id)["remedies"] == ["Remove sick leaves."]
+def test_there_is_no_officer(ai_says):
+    assert client.get("/api/officer/queue", headers=bearer("demo-admin")).status_code == 404
+    assert client.get("/api/checks/mine", headers=bearer("demo-officer")).status_code == 401
+    change = client.patch("/api/admin/users/demo-farmer/role", headers=bearer("demo-admin"), json={"role": "officer"})
+    assert change.status_code == 400
 
 
 # Weather
