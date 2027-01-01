@@ -3,9 +3,11 @@ import { LogOut, Sparkles, X } from "lucide-react";
 import { apiRequest } from "./api";
 import { Loaded, Loading } from "./components/Loading";
 import Logo from "./components/Logo";
+import { pixelWipe } from "./landing/pixelWipe";
 
 const Landing = lazy(() => import("./landing/Landing"));
-const LoginView = lazy(() => import("./components/LoginView"));
+const loadLogin = () => import("./components/LoginView");
+const LoginView = lazy(loadLogin);
 const FarmerView = lazy(() => import("./components/FarmerView"));
 const AdminView = lazy(() => import("./components/AdminView"));
 
@@ -45,9 +47,20 @@ export default function App() {
       });
   }, [token, isAdminRoute]);
 
-  function showSignIn(open) {
-    window.scrollTo(0, 0);
-    setSigningIn(open);
+  // Get the sign-in page while the visitor reads the front page, so it opens at once
+  useEffect(() => {
+    if (token || isAdminRoute) return;
+    const later = setTimeout(() => loadLogin().catch(() => {}), 2500);
+    return () => clearTimeout(later);
+  }, [token, isAdminRoute]);
+
+  function showSignIn(open, event) {
+    const ready = open ? loadLogin().catch(() => {}) : null; // The page's own loading shows any error
+    pixelWipe(event?.currentTarget ?? null, async () => {
+      await ready;
+      window.scrollTo(0, 0);
+      setSigningIn(open);
+    });
   }
 
   function openAdminPortal() {
@@ -93,12 +106,12 @@ export default function App() {
         )}
         {signingIn ? (
           <Suspense fallback={<Loading />}>
-            <LoginView onLogin={handleLogin} onHome={() => showSignIn(false)} />
+            <LoginView onLogin={handleLogin} onHome={(e) => showSignIn(false, e)} />
             <Loaded />
           </Suspense>
         ) : (
           <Suspense fallback={<Loading />}>
-            <Landing onSignIn={() => showSignIn(true)} />
+            <Landing onSignIn={(e) => showSignIn(true, e)} />
           </Suspense>
         )}
       </>
