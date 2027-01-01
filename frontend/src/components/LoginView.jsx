@@ -66,7 +66,11 @@ export default function LoginView({ onLogin, onBack }) {
       });
       onLogin(res.token, res.welcome_message || "");
     } catch (err) {
-      setError(`Google Sign-in failed: ${err.message}`);
+      setError(
+        err.code === "auth/unauthorized-domain"
+          ? "Google sign-in does not work on this web address yet. Please use an OTP."
+          : `Google Sign-in failed: ${err.message}`
+      );
       return false;
     }
   }

@@ -1,9 +1,9 @@
 import { useId, type CSSProperties } from 'react'
 import maskUrl from './sl-mark-mask.png'
 
-/** The Starloom logo: the "SL" monogram cut by a swoosh that ends in a glowing amber star. */
+/** The KrishiAI logo: the "SL" monogram cut by a swoosh that ends in a glowing amber star. */
 export const STARLOOM = {
-  name: 'Starloom',
+  name: 'KrishiAI',
   domain: 'starloom.in',
   instagram: '@starloom.in',
   ink: '#171717',
@@ -18,7 +18,7 @@ const CY = 88
 const STAR = `M${CX} ${CY - 60} Q${CX + 6} ${CY - 6} ${CX + 88} ${CY} Q${CX + 6} ${CY + 6} ${CX} ${CY + 58} Q${CX - 6} ${CY + 6} ${CX - 56} ${CY} Q${CX - 6} ${CY - 6} ${CX} ${CY - 60}Z`
 
 /** The monogram; its letters take the current text colour (ink on light, white on dark). */
-export function StarloomMark({ height = 28, color = 'currentColor', title }: { height?: number; color?: string; title?: string }) {
+export function KrishiAIMark({ height = 28, color = 'currentColor', title }: { height?: number; color?: string; title?: string }) {
   const id = `sl-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
   const width = (height * MW) / MH
   const mask: CSSProperties = {

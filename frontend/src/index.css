@@ -23,6 +23,12 @@
   --color-soft: #4c5a51;
   --color-line: #d5ded8;
   --color-accent: #16a34a;
+  /* The front page only */
+  --color-night: #0b0909;
+  --color-day: #e9e6f2;
+  --color-lavender: #b9a7ff;
+  --font-sans: "Geist", sans-serif;
+  --font-pixel: "Geist Pixel", monospace;
   /* Errors and deleting only. It is a safety signal, not decoration. */
   --color-danger: #b42318;
 }
@@ -30,14 +36,6 @@
 :root {
   --time: 150ms;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* The same four neutrals, turned over for the dark first screen */
-.night {
-  --color-paper: #0e1a13;
-  --color-ink: #f3f7f4;
-  --color-soft: #a9b8ae;
-  --color-line: #2c3b32;
 }
 
 body {
