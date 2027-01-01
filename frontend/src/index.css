@@ -1,36 +1,253 @@
 @import "tailwindcss";
 
+/* Every size, colour and timing on the site is set here. Use only these. */
+@theme {
+  --font-main: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+  --default-font-family: var(--font-main);
+
+  /* The first screen uses headline, body and label. Title is for headings below it. */
+  --text-*: initial;
+  --text-headline: clamp(2.5rem, 1.55rem + 4vw, 4.75rem);
+  --text-headline--line-height: 1.05;
+  --text-headline--letter-spacing: -0.03em;
+  --text-title: clamp(1.375rem, 1.2rem + 0.75vw, 1.875rem);
+  --text-title--line-height: 1.2;
+  --text-title--letter-spacing: -0.015em;
+  --text-body: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);
+  --text-body--line-height: 1.5;
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.45;
+
+  --color-paper: #f3f7f4;
+  --color-ink: #0e1a13;
+  --color-soft: #4c5a51;
+  --color-line: #d5ded8;
+  --color-accent: #16a34a;
+  /* Errors and deleting only. It is a safety signal, not decoration. */
+  --color-danger: #b42318;
+}
+
 :root {
-  --tf-page-bg: #f5f5f7;
-  --tf-card-top: #ffffff;
-  --tf-card-bottom: #fafafa;
-  --tf-card-ring: rgba(10, 10, 11, 0.06);
-  --tf-card-shadow: 0 1px 2px rgba(10, 10, 11, 0.04), 0 10px 24px -12px rgba(10, 10, 11, 0.12), 0 40px 80px -32px rgba(10, 10, 11, 0.18);
-  --tf-ink: #0a0a0b;
-  --tf-text-2: rgba(10, 10, 11, 0.58);
-  --tf-well: #f2f2f4;
-  --tf-ok: #16a34a;
+  --time: 150ms;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The same four neutrals, turned over for the dark first screen */
+.night {
+  --color-paper: #0e1a13;
+  --color-ink: #f3f7f4;
+  --color-soft: #a9b8ae;
+  --color-line: #2c3b32;
 }
 
 body {
-  background-color: var(--tf-page-bg);
-  color: var(--tf-ink);
-  font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-main);
+  font-size: var(--text-body);
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-.tf-surface {
-  background: linear-gradient(180deg, var(--tf-card-top), var(--tf-card-bottom));
-  box-shadow:
-    0 0 0 1px var(--tf-card-ring),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    var(--tf-card-shadow);
+@layer components {
+.surface {
+  background-color: var(--color-paper);
+  border: 1px solid var(--color-line);
 }
 
-.tf-well {
-  background-color: var(--tf-well);
-  box-shadow: inset 0 0 0 1px rgba(10, 10, 11, 0.065);
+.field {
+  background-color: var(--color-paper);
+  border: 1px solid var(--color-soft);
+}
+
+/* --- buttons, links and cards ------------------------------------------------ */
+
+.btn,
+.btn-plain,
+.link,
+.card-button {
+  cursor: pointer;
+  transition:
+    background-color var(--time) var(--ease),
+    border-color var(--time) var(--ease),
+    color var(--time) var(--ease),
+    scale calc(var(--time) * 2) var(--ease);
+}
+
+.btn,
+.btn-plain {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: var(--text-label);
+  font-weight: 600;
+  text-align: center;
+}
+
+.btn {
+  background-color: var(--color-accent);
+  color: #0e1a13;
+}
+
+.btn-plain {
+  border-color: var(--color-line);
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.btn-plain[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+.btn-plain:has(input:focus-visible) {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  color: var(--color-ink);
+  font-size: var(--text-label);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--color-line);
+  text-underline-offset: 0.3em;
+  white-space: nowrap;
+}
+
+.link-danger {
+  color: var(--color-danger);
+}
+
+.card-button {
+  text-align: left;
+}
+
+.arrow {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  transition: transform var(--time) var(--ease);
+}
+
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--color-accent) 88%, white);
+  }
+  .btn-plain:hover:not(:disabled),
+  .card-button:hover {
+    border-color: var(--color-soft);
+  }
+  .link:hover:not(:disabled) {
+    color: var(--color-soft);
+    text-decoration-color: currentColor;
+  }
+  .link-danger:hover:not(:disabled) {
+    color: var(--color-danger);
+  }
+  :is(.btn, .btn-plain, .link):hover .arrow {
+    transform: translateX(2px);
+  }
+  :is(.btn, .btn-plain, .link):hover .arrow-back {
+    transform: translateX(-2px);
+  }
+}
+
+/* Press: small at once, then a soft return */
+:is(.btn, .btn-plain, .link, .card-button):active:not(:disabled) {
+  scale: 0.97;
+  transition-duration: 0ms;
+}
+
+:is(a, button, input, select, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+:is(.btn, .btn-plain, .link):disabled {
+  cursor: default;
+}
+.btn:disabled:not([data-state]) {
+  background-color: var(--color-line);
+  color: var(--color-soft);
+}
+.btn[data-state="error"],
+.btn-plain[data-state="error"] {
+  border-color: var(--color-danger);
+  background-color: var(--color-paper);
+  color: var(--color-danger);
+}
+
+/* All the labels share one cell, so the button keeps its size when its words change */
+.states {
+  display: inline-grid;
+  align-items: center;
+  justify-items: center;
+}
+.states > * {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.states > [data-shown="false"] {
+  visibility: hidden;
+}
+
+.spinner {
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.btn, .btn-plain, .link, .card-button),
+  .arrow {
+    transition: none;
+    scale: none !important;
+    transform: none !important;
+  }
+  .spinner {
+    animation-duration: 3s;
+  }
+}
+}
+
+/* --- shown by index.html when the app's JavaScript does not start --------------- */
+.no-script {
+  max-width: 44rem;
+  padding: 20vh 1.5rem;
+  opacity: 0;
+  animation: show 1ms 3s forwards;
+}
+.no-script h1 {
+  margin-bottom: 1.5rem;
+  font-size: var(--text-headline);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+@keyframes show {
+  to {
+    opacity: 1;
+  }
 }
 
 /* Remove ugly browser number spinner arrows */
