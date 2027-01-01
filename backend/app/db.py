@@ -32,6 +32,18 @@ CROP_DISEASES = {
     "coconut": ["Healthy", "Bud Rot", "Leaf Blight", "Root Wilt", "Stem Bleeding"],
 }
 
+
+def crop_key(crop: str) -> str:
+    """'Rice (Paddy)' -> 'rice'"""
+    return crop.lower().split("(")[0].strip()
+
+
+def officer_choices(crop: str, suggestion: str | None) -> list[str]:
+    """The fixed answers an officer can give. Crops without a list offer the suggested problem."""
+    known = CROP_DISEASES.get(crop_key(crop)) or [suggestion or "Healthy", "Healthy"]
+    return list(dict.fromkeys([*known, "Not on our list", "Photo not clear"]))
+
+
 MODEL_PRICING_PER_1M = {
     "gemini-3.5-flash-lite": {"in": 0.0, "out": 0.0, "label": "Gemini 3.5 Flash-Lite (Free Tier)"},
     "gemini-3.8-flash-free": {"in": 0.0, "out": 0.0, "label": "Gemini 3.8 Flash (Free Tier)"},
@@ -325,6 +337,8 @@ def _seed_initial_data(db_path: str | None = None) -> None:
             ("demo-officer", None, "officer@krishibhavan.example", "Dr. Meera (Agri Officer)", "officer", "en"),
             ("demo-admin", None, "admin@keralafarm.example", "Niranjan (Admin)", "admin", "en"),
         ]
+        if not settings.demo_mode:
+            users = [u for u in users if u[0] == "demo-admin"]  # the account behind the admin password
         for uid, phone, email, name, role, lang in users:
             conn.execute(
                 """
@@ -339,6 +353,7 @@ def _seed_initial_data(db_path: str | None = None) -> None:
             ("ban-1", "Glyphosate", "Kerala", "banned", "2019-02-01", "Banned in Kerala; restricted elsewhere in India"),
             ("ban-2", "Carbofuran", "Kerala", "restricted", "2011-05-01", "Red-label pesticide acted against in Kerala"),
             ("ban-3", "Phorate", "Kerala", "restricted", "2011-05-01", "Red-label pesticide acted against in Kerala"),
+            ("ban-5", "Tricyclazole", "Kerala", "restricted", "2011-05-01", "Reported as banned in Kerala in 2011. Blocked here until the government order is found and checked."),
             ("ban-4", "Paraquat", "India", "cancelled", "2026-09-22", "India cancelled all paraquat registrations on 22 Sep 2026"),
         ]
         for bid, chem, scope, status, eff, notes in bans:
@@ -357,7 +372,7 @@ def _seed_initial_data(db_path: str | None = None) -> None:
                 "300-400 g", "500 L water", 30,
                 "Remove heavily infected leaves and avoid excess nitrogen fertilizer.",
                 "CIB&RC Fungicide List (up to 31 Mar 2024)", "p. 12",
-                1, 0, 1, "demo-officer", now,
+                1, 0, 0, None, None,
             ),
             (
                 "med-rice-blb", "rice", "Bacterial Leaf Blight", "Streptocycline + Copper Oxychloride",
@@ -401,15 +416,20 @@ def _seed_initial_data(db_path: str | None = None) -> None:
                 (*m, now),
             )
 
+        # Earlier versions shipped a made-up approval and a dose for a medicine reported as banned.
+        conn.execute(
+            """
+            UPDATE medicines SET expert_signed_off = 0, signed_off_by = NULL, last_verified_at = NULL
+            WHERE signed_off_by = 'demo-officer'
+            """
+        )
+        conn.execute("DELETE FROM guide_chunks WHERE id = 'chunk-2'")
+
         # Seed Official Crop Guide Chunks for Officer RAG helper
         chunks = [
             (
                 "chunk-1", "KAU Rice Crop Protection Guide", 14, "rice",
                 "Rice Blast (Magnaporthe oryzae): Spindle-shaped lesions with grey centres and brown margins on leaves. Non-chemical management: avoid excessive nitrogen top-dressing, maintain proper spacing, and remove weed hosts."
-            ),
-            (
-                "chunk-2", "KAU Rice Crop Protection Guide", 15, "rice",
-                "For severe foliar blast in rice, Tricyclazole 75% WP at 300-400 g in 500 L water per hectare is listed in CIB&RC with a 30-day pre-harvest waiting period. Always verify prescription at Krishi Bhavan."
             ),
             (
                 "chunk-3", "KAU Banana Disease Management", 42, "banana",
@@ -442,7 +462,7 @@ def _seed_initial_data(db_path: str | None = None) -> None:
                 str(uuid.uuid4()), "demo-farmer", "rice", "sample_rice_blast.jpg",
                 "Alappuzha", "Kuttanad", 9.4981, 76.3388, 120.5,
                 "Blast", 0.91, "Blast", "gemini-2.5-flash", 2950, 480, 0.0,
-                1, "Blast", "auto_approved", None, None, "med-rice-blast",
+                1, "Blast", "auto_approved", None, None, None,
                 "Clear weather today. Safe to spray if needed.", 0, now
             ),
             (
@@ -455,7 +475,7 @@ def _seed_initial_data(db_path: str | None = None) -> None:
         ]
         existing_row = conn.execute("SELECT COUNT(*) AS cnt FROM photo_checks").fetchone()
         existing = existing_row["cnt"] if isinstance(existing_row, dict) else existing_row[0]
-        if existing == 0:
+        if existing == 0 and settings.demo_mode:
             for sc in sample_checks:
                 conn.execute(
                     """

@@ -9,6 +9,7 @@ from app.auth import (
     check_admin_rate_limit,
     create_admin_session_token,
     get_or_init_admin_hash,
+    admin_hash_key,
     multi_hash_password,
     record_admin_failure,
     require_role,
@@ -55,8 +56,8 @@ def change_admin_password(payload: AdminPasswordChange, user: dict = Depends(req
     new_hash = multi_hash_password(payload.new_password)
     with get_db() as conn:
         conn.execute(
-            "INSERT OR REPLACE INTO app_settings (key, value) VALUES ('admin_password_hash', ?)",
-            (new_hash,),
+            "INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)",
+            (admin_hash_key(), new_hash),
         )
     return {"updated": True, "hash_algorithm": "scrypt(N=16384) + PBKDF2-HMAC-SHA512(600,000) + HMAC-SHA512"}
 
@@ -142,12 +143,12 @@ def sign_off_medicine(med_id: str, user: dict = Depends(require_role("admin", "o
 @router.get("/metrics")
 def get_admin_metrics(user: dict = Depends(require_role("admin"))):
     with get_db() as conn:
-        total = conn.execute("SELECT COUNT(*) FROM photo_checks").fetchone()[0]
-        agreed = conn.execute("SELECT COUNT(*) FROM photo_checks WHERE agreed = 1").fetchone()[0]
-        pending = conn.execute("SELECT COUNT(*) FROM photo_checks WHERE status = 'pending_officer'").fetchone()[0]
-        total_users = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
-        total_meds = conn.execute("SELECT COUNT(*) FROM medicines").fetchone()[0]
-        verified_meds = conn.execute("SELECT COUNT(*) FROM medicines WHERE expert_signed_off = 1").fetchone()[0]
+        total = conn.execute("SELECT COUNT(*) AS n FROM photo_checks").fetchone()["n"]
+        agreed = conn.execute("SELECT COUNT(*) AS n FROM photo_checks WHERE agreed = 1").fetchone()["n"]
+        pending = conn.execute("SELECT COUNT(*) AS n FROM photo_checks WHERE status = 'pending_officer'").fetchone()["n"]
+        total_users = conn.execute("SELECT COUNT(*) AS n FROM users").fetchone()["n"]
+        total_meds = conn.execute("SELECT COUNT(*) AS n FROM medicines").fetchone()["n"]
+        verified_meds = conn.execute("SELECT COUNT(*) AS n FROM medicines WHERE expert_signed_off = 1").fetchone()["n"]
         cost_row = conn.execute(
             "SELECT COALESCE(SUM(tokens_in),0) AS tin, COALESCE(SUM(tokens_out),0) AS tout, COALESCE(SUM(estimated_cost_usd),0.0) AS cost FROM photo_checks"
         ).fetchone()

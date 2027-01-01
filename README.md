@@ -19,6 +19,7 @@ cd backend
 python -m venv .venv
 .venv\Scripts\activate   # Windows
 pip install -r requirements.txt
+copy .env.example .env   # turns on practice mode
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -28,10 +29,22 @@ cd frontend
 npm install
 npm run dev
 ```
-Open `http://localhost:5173` and use the **Local Demo Quick Login** buttons (`Farmer`, `Agri Officer`, `Admin`).
+Open `http://localhost:5173`. In practice mode, login codes appear on the screen. The admin page is
+at `/admin`, with the password `local-demo-admin`.
 
 ### 3. Run Tests
 ```bash
 cd backend
 pytest -v
 ```
+
+## Put it online
+The server does not start until both of these are set to new private values:
+- `ADMIN_SECRET_PEPPER`: at least 32 random characters. Changing it signs everyone out and resets
+  the admin password to `ADMIN_INITIAL_PASSWORD`.
+- `ADMIN_INITIAL_PASSWORD`: at least 12 characters
+
+## How an answer is given
+A farmer gets a confirmed answer only when our own model and Gemini agree, and our model is sure.
+Every other photo goes to an officer, and the farmer sees "not confirmed yet". Our own model is not
+trained yet, so today every photo goes to an officer. No medicine is approved yet either.

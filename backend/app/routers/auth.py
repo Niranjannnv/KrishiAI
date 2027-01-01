@@ -6,6 +6,7 @@ from pydantic import BaseModel
 
 from app.auth import (
     check_otp_rate_limit,
+    create_session_token,
     get_current_user,
     issue_dev_otp,
     issue_email_otp,
@@ -76,7 +77,7 @@ def otp_send(payload: OtpRequest):
         "sms_sent": sent_via_sms,
         "message": "6-digit OTP sent via SMS." if sent_via_sms else "6-digit OTP generated (local test mode).",
     }
-    if settings.local_fallback and not sent_via_sms:
+    if settings.demo_mode and not sent_via_sms:
         resp["dev_otp"] = code
     return resp
 
@@ -88,7 +89,7 @@ def otp_verify(payload: OtpVerifyRequest):
     return {
         "verified": True,
         "needs_profile": needs_profile,
-        "token": user["uid"],
+        "token": create_session_token(user["uid"]),
         "user": {
             "uid": user["uid"],
             "display_name": user["display_name"],
@@ -108,7 +109,7 @@ def email_otp_send(payload: EmailOtpRequest):
         "email_sent": email_sent,
         "message": "6-digit OTP sent to your email." if email_sent else "6-digit OTP generated (local test mode).",
     }
-    if settings.local_fallback and not email_sent:
+    if settings.demo_mode and not email_sent:
         resp["dev_otp"] = code
     return resp
 
@@ -122,7 +123,7 @@ def email_otp_verify(payload: EmailOtpVerifyRequest):
         "verified": True,
         "needs_profile": needs_profile,
         "welcome_message": welcome["welcome_message"],
-        "token": user["uid"],
+        "token": create_session_token(user["uid"]),
         "user": {
             "uid": user["uid"],
             "display_name": user["display_name"],
@@ -137,13 +138,16 @@ def email_otp_verify(payload: EmailOtpVerifyRequest):
 @router.post("/complete-profile")
 def complete_profile(payload: ProfileCompleteRequest, user: dict = Depends(get_current_user)):
     name_clean = payload.name.strip()
-    email_clean = payload.email.strip()
+    email_clean = payload.email.strip().lower()
     if not name_clean:
         raise HTTPException(status_code=400, detail="Name is required.")
     if "@" not in email_clean or "." not in email_clean:
         raise HTTPException(status_code=400, detail="Valid email address is required.")
     if not (10 <= payload.age <= 110):
         raise HTTPException(status_code=400, detail="Please enter a valid age between 10 and 110.")
+
+    if user["email"] and user["email"].lower() != email_clean:
+        raise HTTPException(status_code=400, detail="Please use the email address you signed in with.")
 
     with get_db() as conn:
         conn.execute(
@@ -196,6 +200,8 @@ def firebase_login(payload: FirebaseLoginRequest):
 
     with get_db() as conn:
         row = conn.execute("SELECT * FROM users WHERE uid = ?", (uid,)).fetchone()
+        if not row and email and not decoded.get("email_verified"):
+            raise HTTPException(status_code=403, detail="Please verify your email address first.")
         if not row and email:
             row = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
         if not row:
@@ -213,7 +219,7 @@ def firebase_login(payload: FirebaseLoginRequest):
     welcome = send_welcome_email(email, name) if is_new_user else {"email_sent": False, "welcome_message": ""}
 
     return {
-        "token": payload.id_token,
+        "token": create_session_token(user["uid"]),
         "is_new_user": is_new_user,
         "welcome_message": welcome["welcome_message"],
         "email_sent": welcome["email_sent"],

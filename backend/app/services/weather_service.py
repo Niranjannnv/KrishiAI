@@ -24,6 +24,19 @@ def evaluate_spray_rules(rain_prob_24h: float, wind_speed_kmh: float, lang: str 
     return {"should_wait": wait, "rain_prob_24h": rain_prob_24h, "wind_speed_kmh": wind_speed_kmh, "advice": msg}
 
 
+def _weather_unknown(lang: str) -> dict:
+    """Used when the forecast is missing, so that nobody is told the weather is clear."""
+    return {
+        "should_wait": True,
+        "advice": (
+            "കാലാവസ്ഥാ വിവരം ഇപ്പോൾ ലഭ്യമല്ല. തളിക്കുന്നതിന് മുമ്പ് കാലാവസ്ഥ പരിശോധിക്കുക."
+            if lang == "ml"
+            else "The weather forecast is not available. Check the weather before you spray."
+        ),
+        "monthly_summary": "",
+    }
+
+
 async def fetch_weather_advice(lat: float, lon: float, lang: str = "en") -> dict:
     """Fetch 24h + 16-day forecast + past-14-day rainfall (30-day window) from Open-Meteo."""
     url = (
@@ -40,11 +53,10 @@ async def fetch_weather_advice(lat: float, lon: float, lang: str = "en") -> dict
             data = resp.json()
             hourly = data.get("hourly", {})
             # hourly starts 14 days ago; pick next 24 hours from index 14*24=336 if available
-            probs = hourly.get("precipitation_probability") or [0]
-            winds = hourly.get("wind_speed_10m") or [0]
-            start_idx = 14 * 24 if len(probs) > 14 * 24 else 0
-            max_rain = float(max(probs[start_idx : start_idx + 24] or [0]))
-            max_wind = float(max(winds[start_idx : start_idx + 24] or [0]))
+            start_idx = 14 * 24
+            # A missing or empty value raises here, and the forecast then counts as unknown
+            max_rain = float(max(hourly["precipitation_probability"][start_idx : start_idx + 24]))
+            max_wind = float(max(hourly["wind_speed_10m"][start_idx : start_idx + 24]))
             advice = evaluate_spray_rules(max_rain, max_wind, lang=lang)
 
             daily = data.get("daily", {})
@@ -65,17 +77,13 @@ async def fetch_weather_advice(lat: float, lon: float, lang: str = "en") -> dict
             advice["avg_max_temp"] = avg_max_temp
             return advice
     except Exception:
-        # Offline / timeout fallback
-        advice = evaluate_spray_rules(15.0, 8.0, lang=lang)
-        advice["monthly_summary"] = "30-day outlook: Moderate tropical humidity with occasional showers expected (avg high 31°C)."
-        advice["rainy_days_ahead"] = 4
-        advice["next_rain_mm"] = 25.0
-        advice["avg_max_temp"] = 31.0
-        return advice
+        return _weather_unknown(lang)
 
 
 def build_crop_weather_precautions(crop: str, weather: dict, lang: str = "en") -> str:
     """Generate crop-specific precautions based on the 30-day weather outlook."""
+    if "next_rain_mm" not in weather:
+        return ""
     rainy_days = weather.get("rainy_days_ahead", 0)
     next_rain = weather.get("next_rain_mm", 0.0)
     temp = weather.get("avg_max_temp", 31.0)

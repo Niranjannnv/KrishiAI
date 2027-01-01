@@ -103,7 +103,7 @@ ON CONFLICT (chemical_name) DO NOTHING;
 
 -- Seed Example Medicines (Plan Pages 4-5)
 INSERT INTO medicines (crop, disease, active_ingredient, dose_per_hectare, water_volume, waiting_days, non_chemical_first, source_name, source_page, cibrc_registered, banned_or_restricted, expert_signed_off, last_verified_at) VALUES
-('rice', 'Blast', 'Tricyclazole 75% WP', '300-400 g', '500 L water', 30, 'Remove heavily infected leaves and avoid excess nitrogen fertilizer.', 'CIB&RC Fungicide List (up to 31 Mar 2024)', 'p. 12', TRUE, FALSE, TRUE, NOW()),
+('rice', 'Blast', 'Tricyclazole 75% WP', '300-400 g', '500 L water', 30, 'Remove heavily infected leaves and avoid excess nitrogen fertilizer.', 'CIB&RC Fungicide List (up to 31 Mar 2024)', 'p. 12', TRUE, FALSE, FALSE, NULL),
 ('banana', 'Sigatoka Leaf Spot', 'Pyraclostrobin 20% WG', '750 g (confirm unit)', '500 L water', 103, 'Prune and destroy severely infected older leaves; ensure good drainage.', 'CIB&RC Fungicide List (up to 31 Mar 2024)', 'p. 44', TRUE, FALSE, FALSE, NULL),
 ('banana', 'Sigatoka Leaf Spot', 'Mancozeb 75% WP', '1.5-2 kg', '750 L water', NULL, 'Remove infected leaves first.', 'CIB&RC Fungicide List (up to 31 Mar 2024)', 'p. 31', TRUE, FALSE, FALSE, NULL),
 ('coconut', 'Bud Rot', 'Copper Oxychloride 50% WP', 'Unit unclear in list', 'Not specified', NULL, 'Clean the crown and remove rotting spindle tissue immediately.', 'CIB&RC Fungicide List (up to 31 Mar 2024)', 'p. 19', TRUE, FALSE, FALSE, NULL)

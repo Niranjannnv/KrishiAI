@@ -1,8 +1,12 @@
 """Second-opinion AI service (Gemini) with strict fixed-list output and cost tracking."""
 
 import json
+import logging
+
 from app.config import settings
 from app.db import CROP_DISEASES, MODEL_PRICING_PER_1M, get_db
+
+logger = logging.getLogger(__name__)
 
 
 def get_active_second_ai_model() -> str:
@@ -75,9 +79,17 @@ def analyze_plant_with_ai(image_bytes: bytes, user_crop: str = "auto", lang: str
         except Exception as exc:
             from fastapi import HTTPException
 
-            raise HTTPException(status_code=502, detail=f"Gemini Vision error: {exc}")
+            logger.warning("Photo check failed: %s", type(exc).__name__)
+            raise HTTPException(
+                status_code=502, detail="We could not check your photo just now. Please try again later."
+            )
 
-    # Local fallback when Gemini key is absent or offline
+    if not settings.demo_mode:
+        from fastapi import HTTPException
+
+        raise HTTPException(status_code=503, detail="Photo checks are not available right now. Please try again later.")
+
+    # Sample answer for local practice only
     fallback_crop = "Rice (Paddy)" if user_crop == "auto" else user_crop
     return {
         "crop": fallback_crop,

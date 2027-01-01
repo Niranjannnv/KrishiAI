@@ -8,13 +8,13 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 
 from app.auth import get_current_user
 from app.config import settings
-from app.db import CROP_DISEASES, KERALA_DISTRICTS, get_db
+from app.db import CROP_DISEASES, KERALA_DISTRICTS, crop_key, get_db
 from app.services.blur_exif import compute_blur_score, strip_exif_and_normalize
 from app.services.gemini_service import analyze_plant_with_ai
 from app.services.i18n import DISEASE_LABELS_ML, get_farmer_strings
 from app.services.local_model import predict_local_model
-from app.services.medicine_service import get_approved_medicine_for_diagnosis
-from app.services.storage_service import save_plant_photo
+from app.services.medicine_service import check_medicine_eligibility, get_approved_medicine_for_diagnosis
+from app.services.storage_service import photo_url, save_plant_photo
 from app.services.weather_service import build_crop_weather_precautions, fetch_weather_advice
 
 router = APIRouter(prefix="/api/checks", tags=["checks"])
@@ -38,7 +38,10 @@ def _format_farmer_response(
         problem_label = diag
 
     treatment = None
-    if diag and diag.lower() == "healthy":
+    if row["status"] == "pending_officer":
+        problem_label = strings["not_confirmed"].format(problem=problem_label)
+        treatment = {"type": "pending_officer", "message": strings["pending_officer"]}
+    elif diag and diag.lower() == "healthy":
         treatment = {"type": "healthy", "message": strings["healthy_msg"]}
     elif med is not None:
         treatment = {
@@ -52,7 +55,7 @@ def _format_farmer_response(
     else:
         treatment = {
             "type": "ai_remedy",
-            "message": strings["pending_officer"] if row["status"] == "pending_officer" else strings["ask_krishi_bhavan"],
+            "message": strings["ask_krishi_bhavan"],
         }
 
     resolved_reason = reason if reason is not None else (row.get("reason") or "")
@@ -64,13 +67,10 @@ def _format_farmer_response(
         except Exception:
             resolved_remedies = []
 
-    img_path = row.get("image_path") or ""
-    image_url = img_path if img_path.startswith("http") else (f"/uploads/{img_path}" if img_path else None)
-
     return {
         "id": row["id"],
         "crop": row["crop"],
-        "image_url": image_url,
+        "image_url": photo_url(row.get("image_path")),
         "district": row["district"],
         "panchayat": row["panchayat"],
         "lat": row["lat"],
@@ -149,13 +149,15 @@ async def submit_photo_check(
     rel_name = save_plant_photo(check_id, clean_bytes)
 
     # Local PyTorch model check when crop matches trained classes
-    crop_key = detected_crop.lower().split("(")[0].strip()
-    if crop_key in CROP_DISEASES:
-        local_pred, local_conf = predict_local_model(clean_bytes, crop_key)
+    known_crop = crop_key(detected_crop)
+    if known_crop in CROP_DISEASES:
+        local_pred, local_conf = predict_local_model(clean_bytes, known_crop)
     else:
-        local_pred, local_conf = problem, 0.85
+        local_pred, local_conf = "not sure", 0.0
 
-    med = get_approved_medicine_for_diagnosis(crop_key, problem) if crop_key in CROP_DISEASES else None
+    # Only two AIs that agree, with ours sure, can answer. Anything else goes to an officer.
+    agreed = local_pred.lower() == problem.lower() and local_conf >= settings.local_confidence_threshold
+    med = get_approved_medicine_for_diagnosis(known_crop, problem) if agreed else None
     weather = await fetch_weather_advice(use_lat, use_lon, lang=lang)
     monthly_weather = weather.get("monthly_summary", "")
     weather_precautions = build_crop_weather_precautions(detected_crop, weather, lang=lang)
@@ -178,7 +180,8 @@ async def submit_photo_check(
                 check_id, user["uid"], detected_crop, rel_name, district_clean, panchayat_clean, use_lat, use_lon, blur_score,
                 local_pred, local_conf, problem, ai_result["model_used"],
                 ai_result["tokens_in"], ai_result["tokens_out"], ai_result["estimated_cost_usd"],
-                1, problem, reason_text, json.dumps(remedies_list), "auto_approved",
+                1 if agreed else 0, problem if agreed else None, reason_text, json.dumps(remedies_list),
+                "auto_approved" if agreed else "pending_officer",
                 med["id"] if med else None, weather["advice"], monthly_weather, weather_precautions,
                 1 if farmer_requests_call else 0, now,
             ),
@@ -207,6 +210,6 @@ def list_my_checks(lang: str = "en", user: dict = Depends(get_current_user)):
             med = None
             if d.get("medicine_id"):
                 m = conn.execute("SELECT * FROM medicines WHERE id = ?", (d["medicine_id"],)).fetchone()
-                med = dict(m) if m else None
+                med = dict(m) if m and check_medicine_eligibility(dict(m), conn)[0] else None
             results.append(_format_farmer_response(d, med, lang))
         return results

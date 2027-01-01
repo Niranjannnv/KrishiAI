@@ -39,3 +39,9 @@ def save_plant_photo(check_id: str, clean_bytes: bytes) -> str:
     save_path.parent.mkdir(parents=True, exist_ok=True)
     save_path.write_bytes(clean_bytes)
     return filename
+
+
+def photo_url(image_path: str | None) -> str | None:
+    if not image_path:
+        return None
+    return image_path if image_path.startswith("http") else f"/uploads/{image_path}"
