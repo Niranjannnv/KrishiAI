@@ -9,7 +9,7 @@ The dark front page with the 3D card spiral is in `frontend/src/landing/`.
 - Shape of the spiral: `spiral.ts`. Intro: `useIntro.ts`. Scroll steps, in percent: `useScrollScene.ts`.
 - `frontend/public/fan.webp` is the still picture used without 3D. Make a new one after you change the cards.
 
-The sizes and colours of the other screens are in `frontend/src/index.css`.
+Every screen shares the sizes, colours and font set at the top of `frontend/src/index.css`. The admin page has its own looks in `glass-admin.css`.
 
 **Photos:** the two sick rice leaves and the healthy rice leaf are from the
 [IoT-RiceMobileNet rice leaf set](https://huggingface.co/datasets/Project-AgML/rice_leaf_disease_classification_bd)

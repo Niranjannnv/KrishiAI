@@ -41,8 +41,8 @@
 }
 
 .tf[data-theme='dark'] {
-  --tf-card-top: #19191c;
-  --tf-card-bottom: #111113;
+  --tf-card-top: var(--color-surface);
+  --tf-card-bottom: var(--color-surface);
   --tf-card-ring: rgba(255, 255, 255, 0.08);
   --tf-card-highlight: rgba(255, 255, 255, 0.06);
   --tf-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 30px 70px -24px rgba(0, 0, 0, 0.7);
@@ -61,7 +61,7 @@
   --tf-chip-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 16px -6px rgba(0, 0, 0, 0.7);
   /* on a light bar the passing band can only be a shade: keep it faint so it never reads as a smudge */
   --tf-band: rgba(10, 10, 11, 0.07);
-  --tf-err-text: #ff6369;
+  --tf-err-text: var(--color-danger);
 }
 
 .tf *,

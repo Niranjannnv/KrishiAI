@@ -19,6 +19,13 @@
   --ga-up: #34d399;
   --ga-down: #ff5a6e;
 
+  /* The shared buttons and links follow the look chosen here */
+  --color-paper: var(--ga-base);
+  --color-ink: var(--ga-ink);
+  --color-soft: var(--ga-ink2);
+  --color-line: var(--ga-rim);
+  --color-danger: var(--ga-down);
+
   position: relative;
   min-height: 100vh;
   overflow-x: hidden;
@@ -29,6 +36,7 @@
 }
 
 .ga-shell[data-look='daylight'] {
+  color-scheme: light;
   --ga-base: #e9eef9;
   --ga-l1: #9fb4ff;
   --ga-l2: #ffc2dd;

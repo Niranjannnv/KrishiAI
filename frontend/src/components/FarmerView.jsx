@@ -285,7 +285,7 @@ export default function FarmerView({ token, user, onLangChange }) {
           </div>
 
           {cameraOpen && (
-            <div className="rounded-2xl overflow-hidden border border-line bg-ink space-y-2 p-2">
+            <div className="rounded-2xl overflow-hidden border border-line bg-black space-y-2 p-2">
               <video ref={videoRef} autoPlay playsInline muted className="w-full max-h-72 object-contain rounded-xl" />
               <div className="flex gap-2">
                 <button
@@ -453,7 +453,7 @@ export default function FarmerView({ token, user, onLangChange }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-ink/60 flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4"
             onClick={() => setSelectedReport(null)}
           >
             <motion.div
@@ -461,7 +461,7 @@ export default function FarmerView({ token, user, onLangChange }) {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-paper rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4"
+              className="surface rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4"
             >
               <div className="flex items-center justify-between border-b border-line pb-3">
                 <h3 className="font-semibold text-ink">Saved Crop Health Report</h3>
