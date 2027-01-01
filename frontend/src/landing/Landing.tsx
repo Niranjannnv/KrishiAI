@@ -1,43 +1,15 @@
 import { CheckCircle2 } from "lucide-react";
-import { Component, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { content } from "./content";
 import Header, { Arrow, type GoTo } from "./Header";
 import Headline from "./Headline";
+import SpiralScene, { MOVING } from "./SpiralScene";
 import StepCards from "./StepCards";
-import { openFan, useIntro } from "./useIntro";
+import { useIntro } from "./useIntro";
 import { useScrollScene } from "./useScrollScene";
-import "./landing.css";
-
-const Spiral = lazy(() => import("./Spiral"));
-
-/** Small screens on their side are too short for the pinned scroll, so they get the still layout. */
-const MOVING = "(prefers-reduced-motion: no-preference) and (min-height: 500px)";
-
-/** Shows the still picture if WebGL is missing or the 3D code fails. */
-class Fallback extends Component<{ children: ReactNode; to: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? this.props.to : this.props.children;
-  }
-}
-
-function hasWebGL() {
-  try {
-    return Boolean(document.createElement("canvas").getContext("webgl2"));
-  } catch {
-    return false;
-  }
-}
-
-type Scene = { webgl: boolean; small: boolean; still: boolean };
 
 export default function Landing({ onSignIn }: { onSignIn: () => void }) {
   const root = useRef<HTMLDivElement>(null);
-  const [scene, setScene] = useState<Scene | null>(null);
-  const [ready, setReady] = useState(false);
 
   // Must come before the two hooks below, which look for this class
   useLayoutEffect(() => {
@@ -48,18 +20,11 @@ export default function Landing({ onSignIn }: { onSignIn: () => void }) {
   useIntro(root);
   const { drawing, scrollToSteps, scrollTo } = useScrollScene(root);
 
-  useEffect(() => {
-    const still = !document.documentElement.classList.contains("moving");
-    setScene({ webgl: hasWebGL(), small: window.matchMedia("(max-width: 767px)").matches, still });
-  }, []);
-
   const goTo: GoTo = (event) => {
     const href = event.currentTarget.getAttribute("href");
     if (!href?.startsWith("#")) return;
     if (href === "#how-it-works" ? scrollToSteps() : scrollTo(href)) event.preventDefault();
   };
-
-  const picture = <img src="/fan.webp" alt="" className="absolute right-0 h-full w-full object-contain object-right" />;
 
   return (
     <div ref={root} id="top" className="landing">
@@ -67,27 +32,7 @@ export default function Landing({ onSignIn }: { onSignIn: () => void }) {
       <main>
         <div className="stage">
           <section className="scene-hero">
-            <div className="glow" />
-            <div className="canvas" aria-hidden="true">
-              {scene && !scene.webgl && picture}
-              {scene?.webgl && (
-                <Fallback to={picture}>
-                  {!ready && <div className="loader" />}
-                  <Suspense fallback={null}>
-                    <Spiral
-                      count={scene.small ? 12 : 24}
-                      parallax={!scene.small && !scene.still}
-                      still={scene.still}
-                      active={drawing}
-                      onReady={() => {
-                        setReady(true);
-                        if (!scene.still) openFan();
-                      }}
-                    />
-                  </Suspense>
-                </Fallback>
-              )}
-            </div>
+            <SpiralScene active={drawing} />
             <div className="hero-copy">
               <div className="mx-auto max-w-[100rem] px-5 md:px-10">
                 <Headline />

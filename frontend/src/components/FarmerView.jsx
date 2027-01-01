@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import { apiRequest } from "../api";
 import { useAction } from "../lib/useAction";
+import CameraView from "./CameraView";
+import CheckingView from "./CheckingView";
 import ReportCard from "./ReportCard";
 import { ActionButton, StateButton } from "./StateButton";
 
@@ -23,8 +25,9 @@ export default function FarmerView({ token, user, onLangChange }) {
   const [photo, setPhoto] = useState(null);
   const [photoPreview, setPhotoPreview] = useState("");
   const [cameraOpen, setCameraOpen] = useState(false);
-  const videoRef = useRef(null);
-  const streamRef = useRef(null);
+  const [photoSent, setPhotoSent] = useState(false);
+  const [showChecking, setShowChecking] = useState(false);
+  const resultRef = useRef(null);
   const [result, setResult] = useState(null);
   const [history, setHistory] = useState([]);
   const [selectedReport, setSelectedReport] = useState(null);
@@ -33,64 +36,7 @@ export default function FarmerView({ token, user, onLangChange }) {
   useEffect(() => {
     loadHistory(lang);
     detectGps();
-    return () => stopCamera();
   }, []);
-
-  function stopCamera() {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((t) => t.stop());
-      streamRef.current = null;
-    }
-    setCameraOpen(false);
-  }
-
-  async function startCamera() {
-    setError("");
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setError(lang === "ml" ? "ഈ ബ്രൗസറിൽ ക്യാമറ ലഭ്യമല്ല." : "Camera is not supported in this browser.");
-      return;
-    }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: "environment" } },
-        audio: false,
-      });
-      streamRef.current = stream;
-      setCameraOpen(true);
-      setTimeout(() => {
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
-      }, 50);
-    } catch {
-      setError(
-        lang === "ml"
-          ? "ക്യാമറ അനുമതി നൽകുക അല്ലെങ്കിൽ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക."
-          : "Camera permission denied or unavailable. Please allow camera access or upload a photo."
-      );
-    }
-  }
-
-  function capturePhoto() {
-    const video = videoRef.current;
-    if (!video) return;
-    const canvas = document.createElement("canvas");
-    canvas.width = video.videoWidth || 1280;
-    canvas.height = video.videoHeight || 720;
-    const ctx = canvas.getContext("2d");
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    canvas.toBlob(
-      (blob) => {
-        if (!blob) return;
-        const file = new File([blob], `plant_${Date.now()}.jpg`, { type: "image/jpeg" });
-        setPhoto(file);
-        setPhotoPreview(URL.createObjectURL(blob));
-        stopCamera();
-      },
-      "image/jpeg",
-      0.92
-    );
-  }
 
   function handleFileChange(file) {
     setPhoto(file);
@@ -162,6 +108,8 @@ export default function FarmerView({ token, user, onLangChange }) {
     }
     setError("");
     setResult(null);
+    setPhotoSent(false);
+    setShowChecking(true);
     try {
       const form = new FormData();
       form.append("crop", "auto");
@@ -172,12 +120,14 @@ export default function FarmerView({ token, user, onLangChange }) {
       form.append("lon", String(coords.lon));
       form.append("photo", photo);
 
-      const res = await apiRequest("/api/checks", { token, method: "POST", body: form, isForm: true });
+      const res = await apiRequest("/api/checks", { token, method: "POST", body: form, isForm: true, onSent: () => setPhotoSent(true) });
       setResult(res);
       loadHistory(lang);
     } catch (err) {
       setError(err.message);
       return false;
+    } finally {
+      setShowChecking(false);
     }
   }
   const [checking, runCheck] = useAction(checkPlant);
@@ -194,6 +144,13 @@ export default function FarmerView({ token, user, onLangChange }) {
     setResult(null);
     setSelectedReport(null);
   }
+  // On a phone the answer is below the screen, so go to it
+  useEffect(() => {
+    if (!result) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    resultRef.current?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  }, [result]);
+
   const [deleting, runDelete] = useAction(deleteData);
 
   function confirmDelete() {
@@ -265,7 +222,10 @@ export default function FarmerView({ token, user, onLangChange }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <button
               type="button"
-              onClick={startCamera}
+              onClick={() => {
+                setError("");
+                setCameraOpen(true);
+              }}
               className="btn-plain"
             >
               <Camera className="w-5 h-5" />
@@ -284,30 +244,7 @@ export default function FarmerView({ token, user, onLangChange }) {
             </label>
           </div>
 
-          {cameraOpen && (
-            <div className="rounded-2xl overflow-hidden border border-line bg-black space-y-2 p-2">
-              <video ref={videoRef} autoPlay playsInline muted className="w-full max-h-72 object-contain rounded-xl" />
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={capturePhoto}
-                  className="btn flex-1"
-                >
-                  {lang === "ml" ? "ഫോട്ടോ പകർത്തുക" : "Capture Photo"}
-                </button>
-                <button
-                  type="button"
-                  onClick={stopCamera}
-                  aria-label="Close camera"
-                  className="btn-plain"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          )}
-
-          {photoPreview && !cameraOpen && (
+          {photoPreview && (
             <div className="relative rounded-2xl overflow-hidden border border-line bg-paper p-2.5 flex items-center gap-3">
               <img src={photoPreview} alt="Selected plant" className="w-20 h-20 object-cover rounded-xl" />
               <div className="flex-1 min-w-0">
@@ -349,7 +286,8 @@ export default function FarmerView({ token, user, onLangChange }) {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="surface p-6 rounded-2xl"
+            ref={resultRef}
+            className="surface p-6 rounded-2xl scroll-mt-20"
           >
             <ReportCard item={result} lang={lang} fallbackImg={photoPreview} />
           </motion.div>
@@ -445,6 +383,25 @@ export default function FarmerView({ token, user, onLangChange }) {
           </div>
         )}
       </motion.div>
+
+      {cameraOpen && (
+        <CameraView
+          lang={lang}
+          onPhoto={(file) => {
+            handleFileChange(file);
+            setCameraOpen(false);
+          }}
+          onClose={() => setCameraOpen(false)}
+          onError={(message) => {
+            setError(message);
+            setCameraOpen(false);
+          }}
+        />
+      )}
+
+      {showChecking && (
+        <CheckingView lang={lang} photo={photoPreview} sent={photoSent} onClose={() => setShowChecking(false)} />
+      )}
 
       {/* Report Modal */}
       <AnimatePresence>
