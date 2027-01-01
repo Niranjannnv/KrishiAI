@@ -2,6 +2,13 @@
 
 A safety-first agricultural assistant for Kerala supporting **Rice**, **Banana**, and **Coconut**.
 
+## Demo
+Open `/demo` on the site to see the whole journey without signing in: a farmer sends a photo, an
+officer answers it, and the farmer sees the result. It uses sample data, and sends and saves nothing.
+
+Its leaf photos are from the [IoT-RiceMobileNet rice leaf set](https://huggingface.co/datasets/Project-AgML/rice_leaf_disease_classification_bd)
+by Masud et al. (2026), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cropped and made smaller.
+
 ## Architecture
 - **Frontend (`frontend/`)**: React + Vite + Tailwind CSS, mobile-first with English & Malayalam (`മലയാളം`) support.
   - **Farmer view**: Shows only the problem, approved treatment (or Krishi Bhavan fallback), local weather spray advice, and the safety disclaimer. Never exposes AI names, scores, or internal steps.

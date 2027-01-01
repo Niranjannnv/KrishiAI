@@ -5,6 +5,7 @@ import Logo from "./components/Logo";
 import LoginView from "./components/LoginView";
 
 const FarmerView = lazy(() => import("./components/FarmerView"));
+const DemoView = lazy(() => import("./components/DemoView"));
 const OfficerQueue = lazy(() => import("./components/OfficerQueue"));
 const AdminView = lazy(() => import("./components/AdminView"));
 
@@ -12,6 +13,7 @@ export default function App() {
   const [isAdminRoute, setIsAdminRoute] = useState(
     () => window.location.pathname === "/admin" || window.location.hash === "#/admin"
   );
+  const [isDemoRoute, setIsDemoRoute] = useState(() => window.location.pathname === "/demo");
   const [token, setToken] = useState(() => localStorage.getItem("kfa_token") || "");
   const [user, setUser] = useState(null);
   const [welcomeBanner, setWelcomeBanner] = useState("");
@@ -20,6 +22,7 @@ export default function App() {
   useEffect(() => {
     const onPop = () => {
       setIsAdminRoute(window.location.pathname === "/admin" || window.location.hash === "#/admin");
+      setIsDemoRoute(window.location.pathname === "/demo");
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -42,6 +45,12 @@ export default function App() {
         localStorage.removeItem("kfa_token");
       });
   }, [token, isAdminRoute]);
+
+  function showDemo(open) {
+    window.history.pushState({}, "", open ? "/demo" : "/");
+    window.scrollTo(0, 0);
+    setIsDemoRoute(open);
+  }
 
   function openAdminPortal() {
     window.history.pushState({}, "", "/admin");
@@ -74,13 +83,21 @@ export default function App() {
     );
   }
 
+  if (isDemoRoute) {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-[#F5F5F7] flex items-center justify-center text-sm">Loading demo...</div>}>
+        <DemoView onExit={() => showDemo(false)} />
+      </Suspense>
+    );
+  }
+
   if (!token || !user) {
     return (
       <>
         {error && (
           <div className="bg-red-600 text-white text-center text-xs py-1.5">{error}</div>
         )}
-        <LoginView onLogin={handleLogin} />
+        <LoginView onLogin={handleLogin} onTryDemo={() => showDemo(true)} />
       </>
     );
   }

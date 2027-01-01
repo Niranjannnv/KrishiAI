@@ -60,7 +60,7 @@ function GoogleMark() {
   );
 }
 
-export default function LoginView({ onLogin }) {
+export default function LoginView({ onLogin, onTryDemo }) {
   const [page, setPage] = useState("home"); // "home" | "login"
   const [otpMode, setOtpMode] = useState("email"); // "email" | "phone"
   const [otpEmail, setOtpEmail] = useState("");
@@ -487,6 +487,13 @@ export default function LoginView({ onLogin }) {
               Get Started / Sign in
               <ArrowRight className="w-4 h-4 text-[#16A34A]" />
             </motion.button>
+            <button
+              type="button"
+              onClick={onTryDemo}
+              className="px-5 py-3 rounded-full bg-white border border-[#16A34A] text-sm font-medium text-[#0A0A0B] hover:bg-[#FAFAFA] transition cursor-pointer"
+            >
+              Try the demo, no sign-in
+            </button>
             <a
               href="#about-plan"
               className="px-5 py-3 rounded-full bg-white border border-black/10 text-sm font-medium text-[#0A0A0B] hover:bg-[#FAFAFA] transition"

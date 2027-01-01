@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { apiRequest } from "../api";
 
-/** Photos waiting for a person's answer. Used by officers, and by the admin page. */
-export default function OfficerQueue({ token }) {
+/** Photos waiting for a person's answer. Used by officers, the admin page and the demo. */
+export default function OfficerQueue({ token, request = apiRequest }) {
   const [items, setItems] = useState(null);
   const [answers, setAnswers] = useState({});
   const [savingId, setSavingId] = useState("");
@@ -15,7 +15,7 @@ export default function OfficerQueue({ token }) {
   async function load() {
     setError("");
     try {
-      setItems(await apiRequest("/api/officer/queue", { token }));
+      setItems(await request("/api/officer/queue", { token }));
     } catch (err) {
       setError(err.message);
     }
@@ -25,7 +25,7 @@ export default function OfficerQueue({ token }) {
     setSavingId(id);
     setError("");
     try {
-      await apiRequest(`/api/officer/queue/${id}/resolve`, {
+      await request(`/api/officer/queue/${id}/resolve`, {
         token,
         method: "POST",
         body: { final_diagnosis: answers[id] },
