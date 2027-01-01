@@ -1,9 +1,9 @@
 /** Every word, link and picture title on the page. Edit them here. */
 export const content = {
   brand: "KrishiAI",
-  // The accent word stays in the pixel font. It must be part of one line.
+  // The accent stays in the pixel font. It must be part of one line.
   headline: ["Protect your", "crops with", "instant AI care"],
-  accent: "AI",
+  accent: "AI care",
   subtext: "Snap a photo of any crop leaf, and get the problem, reason, and safe remedies.",
   button: "Get Started",
   login: "Sign in",

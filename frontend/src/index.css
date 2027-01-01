@@ -7,8 +7,8 @@
   font-display: swap;
 }
 @font-face {
-  font-family: "Geist Pixel";
-  src: url("./landing/GeistPixel-Square.woff2") format("woff2");
+  font-family: "Doto";
+  src: url("./landing/Doto-Black.woff2") format("woff2");
   font-display: swap;
 }
 
@@ -40,7 +40,7 @@
   --color-soft: #b8b2c4;
   --color-line: #37313f;
   --color-accent: var(--color-lavender);
-  --font-pixel: "Geist Pixel", monospace;
+  --font-pixel: "Doto", monospace;
   /* Errors and deleting only. It is a safety signal, not decoration. */
   --color-danger: #ff9a90;
 }

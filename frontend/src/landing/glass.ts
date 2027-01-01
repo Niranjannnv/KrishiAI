@@ -1,8 +1,8 @@
-import { Color, ExtrudeGeometry, MeshBasicMaterial, MeshPhysicalMaterial, Shape, ShapeGeometry, type Texture } from "three";
+import { Color, ExtrudeGeometry, MeshBasicMaterial, ShaderMaterial, Shape, ShapeGeometry, type Texture } from "three";
 
 const NIGHT = new Color("#0b0909");
 
-export const CARD = { width: 1.6, height: 2.4, radius: 0.15, depth: 0.075, border: 0.035 };
+export const CARD = { width: 1.6, height: 2.4, radius: 0.17, depth: 0.09, border: 0.075 };
 
 function roundedRect(width: number, height: number, r: number) {
   const x = width / 2;
@@ -19,11 +19,11 @@ function roundedRect(width: number, height: number, r: number) {
 /** Made once and shared by every card. */
 export function makeGeometry() {
   const { width, height, radius, depth, border } = CARD;
-  const body = new ExtrudeGeometry(roundedRect(width, height, radius), {
+  const body = new ExtrudeGeometry(roundedRect(width - 0.06, height - 0.06, radius - 0.03), {
     depth,
-    bevelSize: 0.012,
-    bevelThickness: 0.012,
-    bevelSegments: 2,
+    bevelSize: 0.03,
+    bevelThickness: 0.03,
+    bevelSegments: 4,
     curveSegments: 8,
   });
 
@@ -31,53 +31,90 @@ export function makeGeometry() {
   const face = new ShapeGeometry(roundedRect(w, h, radius - border), 8);
   const uv = face.attributes.uv;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / w + 0.5, uv.getY(i) / h + 0.5);
-  face.translate(0, 0, depth + 0.016);
-
-  const ring = roundedRect(width + 0.02, height + 0.02, radius + 0.01);
-  ring.holes.push(roundedRect(width - 0.012, height - 0.012, radius - 0.006));
-  const rim = new ShapeGeometry(ring, 8);
-  rim.translate(0, 0, depth + 0.014);
-  return { body, face, rim };
+  face.translate(0, 0, depth + 0.032);
+  return { body, face };
 }
 
-/** Each card has its own copies, because each one is lit by its place on the curve. */
+/**
+ * A clear photo inside a thick glass box. The glass takes its color from the photo's edge next to it, like real glass,
+ * and has bright lines where it is round. The photo itself has no glass or light over it, so it never looks grey.
+ */
+const vertexShader = `
+  varying vec3 vPlace;
+  varying vec3 vFlat;
+  varying vec3 vNormal;
+  varying vec3 vView;
+  void main() {
+    vec4 seen = modelViewMatrix * vec4(position, 1.0);
+    vPlace = position;
+    vFlat = normal;
+    vNormal = normalize(normalMatrix * normal);
+    vView = -seen.xyz;
+    gl_Position = projectionMatrix * seen;
+  }`;
+
+const fragmentShader = `
+  uniform sampler2D map;
+  uniform float light;
+  uniform vec3 night;
+  varying vec3 vPlace;
+  varying vec3 vFlat;
+  varying vec3 vNormal;
+  varying vec3 vView;
+
+  const vec2 SIZE = vec2(${CARD.width.toFixed(3)}, ${CARD.height.toFixed(3)});
+  const float BORDER = ${CARD.border.toFixed(3)};
+
+  // How far inside the box's outline a point is
+  float inside(vec2 p) {
+    vec2 q = abs(p) - SIZE * 0.5 + ${CARD.radius.toFixed(3)};
+    return ${CARD.radius.toFixed(3)} - length(max(q, 0.0)) - min(max(q.x, q.y), 0.0);
+  }
+  float line(float at, float where, float width) {
+    float soft = fwidth(at);
+    return 1.0 - smoothstep(width, width + soft * 1.5, abs(at - where));
+  }
+
+  void main() {
+    vec3 n = normalize(vNormal);
+    vec3 v = normalize(vView);
+    vec3 r = reflect(-v, n);
+    float turned = pow(1.0 - abs(dot(n, v)), 2.0);
+
+    // The photo, bent: a point in the glass shows the photo a little further in
+    vec2 inner = SIZE - BORDER * 2.0;
+    vec2 uv = clamp(vPlace.xy * (1.0 - 0.16 * smoothstep(0.0, 1.0, abs(vPlace.xy) / SIZE)) / inner + 0.5, 0.015, 0.985);
+    vec3 photo = texture2D(map, uv, 3.0).rgb;
+
+    float depth = inside(vPlace.xy);
+    float front = step(0.5, vFlat.z);
+    float lamp = smoothstep(0.35, 0.95, r.y) + 0.45 * smoothstep(0.5, 1.0, -r.x);
+    float lines = front * (line(depth, BORDER - 0.006, 0.004) * 0.55 + line(depth, BORDER * 0.42, 0.003) * 0.3);
+    vec3 silver = vec3(0.62, 0.66, 0.74);
+
+    vec3 color = photo * 0.85 + silver * (0.07 + turned * 0.35 + lamp * 0.5 + lines);
+    float alpha = clamp(0.5 + turned * 0.35 + lamp * 0.4 + lines, 0.0, 0.96);
+    gl_FragColor = vec4(mix(night, color, light), alpha * smoothstep(0.0, 0.25, light));
+    #include <colorspace_fragment>
+  }`;
+
+/** Each card has its own copies, because the far ones are darker. */
 export function makeMaterials(picture: Texture) {
-  // Glass without real transmission: see-through, shiny, and brighter where it turns away from the eye
-  const body = new MeshPhysicalMaterial({
-    color: "#cfd2ff",
-    roughness: 0.08,
-    clearcoat: 1,
-    clearcoatRoughness: 0.05,
-    transparent: true,
-    opacity: 0.5,
-    depthWrite: false,
-  });
-  body.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      "#include <opaque_fragment>",
-      `float rimLight = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.5);
-       outgoingLight += vec3(0.68, 0.7, 1.0) * rimLight * 0.9;
-       #include <opaque_fragment>`
-    );
+  return {
+    glass: new ShaderMaterial({
+      vertexShader,
+      fragmentShader,
+      uniforms: { map: { value: picture }, light: { value: 1 }, night: { value: NIGHT } },
+      transparent: true,
+      depthWrite: false,
+    }),
+    face: new MeshBasicMaterial({ map: picture }),
   };
-  const face = new MeshPhysicalMaterial({
-    map: picture,
-    roughness: 0.5,
-    clearcoat: 1,
-    clearcoatRoughness: 0.12,
-  });
-  const rim = new MeshBasicMaterial({ color: "#e6e4ff", transparent: true, depthWrite: false });
-  return { body, face, rim };
 }
 
 export type CardMaterials = ReturnType<typeof makeMaterials>;
 
-export function setLight(materials: CardMaterials, light: number) {
-  materials.face.color.setScalar(light);
-  materials.face.emissive.copy(NIGHT).multiplyScalar(1 - light); // fades into the page, not to pure black
-  // Never exactly 0: that would make the browser rebuild the material
-  materials.face.clearcoat = 0.001 + light * 0.4;
-  materials.face.specularIntensity = light * 0.5;
-  materials.body.opacity = light * 0.5;
-  materials.rim.opacity = light * 0.8;
+export function setLight({ glass, face }: CardMaterials, light: number) {
+  glass.uniforms.light.value = light;
+  face.color.setScalar(light);
 }

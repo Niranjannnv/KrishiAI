@@ -1,6 +1,6 @@
 import { CheckCircle2 } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
-import { hideLoader, setLoaded, showLoader } from "../lib/loader.js";
+import { hideLoader, setLoaded } from "../lib/loader.js";
 import { content } from "./content";
 import Crops from "./Crops";
 import Ending, { Questions } from "./Ending";
@@ -8,7 +8,7 @@ import Header, { Arrow, type GoTo } from "./Header";
 import Headline from "./Headline";
 import Languages from "./Languages";
 import LeafScan from "./LeafScan";
-import { openFan } from "./openFan";
+import { glideIn } from "./glide";
 import SpiralScene, { MOVING } from "./SpiralScene";
 import Sketches from "./Sketches";
 import StepCards from "./StepCards";
@@ -22,7 +22,6 @@ export default function Landing({ onSignIn }: { onSignIn: () => void }) {
 
   // Must come before the two hooks below, which look for this class
   useLayoutEffect(() => {
-    showLoader();
     const html = document.documentElement;
     html.classList.toggle("moving", window.matchMedia(MOVING).matches);
     return () => html.classList.remove("moving");
@@ -40,13 +39,13 @@ export default function Landing({ onSignIn }: { onSignIn: () => void }) {
     async function open() {
       await Promise.race([document.fonts.ready, new Promise((done) => setTimeout(done, 1500))]);
       await hideLoader();
-      await playIntro();
+      playIntro();
     }
   }, [playIntro]);
-  // The cards wait as a small closed deck, which is light to draw, and open after the letters
+  // The cards glide in while the letters play, so the first screen is never empty
   const cardsReady = useCallback(async () => {
     await show();
-    if (document.documentElement.classList.contains("moving")) openFan();
+    if (document.documentElement.classList.contains("moving")) glideIn();
   }, [show]);
   useEffect(() => {
     const limit = setTimeout(show, 12000);

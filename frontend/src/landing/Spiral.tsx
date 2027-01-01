@@ -1,4 +1,4 @@
-import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
+import { PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MathUtils, type Group, type Texture } from "three";
@@ -33,8 +33,8 @@ function Cards({ textures, count, parallax, still, onReady, onProgress }: { text
     [materials]
   );
 
-  // Do the heavy work now, while nobody sees it: send the pictures to the graphics card, build the glass, and draw the
-  // open fan until the frames are steady. Without this, the first real drawing stops the page for a moment.
+  // Do the heavy work now, while nobody sees it: send the pictures to the graphics card, and draw the
+  // cards until the frames are steady. Without this, the first real drawing stops the page for a moment.
   useEffect(() => {
     let gone = false;
     (async () => {
@@ -45,7 +45,6 @@ function Cards({ textures, count, parallax, still, onReady, onProgress }: { text
       }
       if (gone) return;
       await gl.compileAsync(scene, camera).catch(() => null);
-      motion.spread = 1;
       const limit = performance.now() + 2500;
       let last = await nextFrame();
       for (let steady = 0; steady < 8 && last < limit && !gone; ) {
@@ -53,13 +52,7 @@ function Cards({ textures, count, parallax, still, onReady, onProgress }: { text
         steady = now - last < 40 ? steady + 1 : 0;
         last = now;
       }
-      if (gone) return;
-      if (!still) {
-        motion.spread = 0;
-        await nextFrame();
-        await nextFrame();
-      }
-      onReady();
+      if (!gone) onReady();
     })();
     return () => void (gone = true);
   }, [textures]);
@@ -78,11 +71,10 @@ function Cards({ textures, count, parallax, still, onReady, onProgress }: { text
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05); // a slow frame must not become a jump
     if (!still) travel.current += dt * IDLE_SPEED * motion.speed;
-    const spread = still ? 1 : motion.spread;
     for (let i = 0; i < count; i++) {
       const card = cards.current[i];
       if (!card) continue;
-      cardPose(wrap(i / count + travel.current + motion.scrollTravel), spread, pose);
+      cardPose(wrap(i / count + travel.current + motion.scrollTravel), pose);
       card.position.copy(pose.position);
       card.rotation.set(0, pose.turn, pose.tilt);
       card.scale.setScalar(pose.scale);
@@ -105,9 +97,8 @@ function Cards({ textures, count, parallax, still, onReady, onProgress }: { text
       <group ref={fan}>
         {materials.map((m, i) => (
           <group key={i} ref={(el) => void (cards.current[i] = el)}>
-            <mesh geometry={geometry.body} material={m.body} />
+            <mesh geometry={geometry.body} material={m.glass} />
             <mesh geometry={geometry.face} material={m.face} />
-            <mesh geometry={geometry.rim} material={m.rim} />
           </group>
         ))}
       </group>
@@ -117,7 +108,7 @@ function Cards({ textures, count, parallax, still, onReady, onProgress }: { text
 
 export default function Spiral({ count, parallax, still, active, onReady, onProgress }: Props) {
   const [textures, setTextures] = useState<Texture[] | null>(null);
-  const [sharpness, setSharpness] = useState(count < 24 ? 1.5 : 1.75); // Phones draw fewer pixels
+  const [sharpness, setSharpness] = useState(2)
   const [watch, setWatch] = useState(false);
 
   useEffect(() => {
@@ -126,7 +117,7 @@ export default function Spiral({ count, parallax, still, active, onReady, onProg
     let done = 0;
     const font = "Geist, sans-serif";
     document.fonts
-      .load(`500 34px ${font}`)
+      .load(`700 54px ${font}`)
       .catch(() => null)
       .then(() => Promise.all(content.cards.slice(0, count).map(async (title, i) => {
           const texture = await makeCardTexture(i, title, font);
@@ -156,13 +147,6 @@ export default function Spiral({ count, parallax, still, active, onReady, onProg
       {watch && !still && (
         <PerformanceMonitor onDecline={() => setSharpness((now) => Math.max(1, now - 0.375))} flipflops={3} />
       )}
-      <Environment frames={1} resolution={128}>
-        <Lightformer form="rect" intensity={3} position={[0, 4, 6]} scale={[10, 2, 1]} color="#ffffff" />
-        <Lightformer form="rect" intensity={2.5} position={[-6, 0, 4]} scale={[2, 8, 1]} color="#dcd6ff" />
-        <Lightformer form="rect" intensity={2} position={[6, -2, 5]} scale={[3, 6, 1]} color="#ffffff" />
-        <Lightformer form="circle" intensity={1.5} position={[0, 0, 10]} scale={6} color="#f4f0ff" />
-      </Environment>
-      <ambientLight intensity={1.6} />
       {textures && (
         <Cards
           textures={textures}

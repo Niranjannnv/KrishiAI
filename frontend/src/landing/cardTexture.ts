@@ -2,7 +2,7 @@ import { CanvasTexture, SRGBColorSpace } from "three";
 
 const WIDTH = 512;
 const HEIGHT = 768;
-const STRIP = 104;
+const LABEL = 128;
 
 function loadPicture(url: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
@@ -24,32 +24,31 @@ function drawPlaceholder(ctx: CanvasRenderingContext2D, index: number) {
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 }
 
-/** The card's front: the picture, with a frosted strip and a small title painted into it. */
+/** The card's front: the picture, a little richer in color, with a label at the foot. */
 export async function makeCardTexture(index: number, title: string, font: string) {
   const picture = await loadPicture(`/cards/${String(index + 1).padStart(2, "0")}.webp`);
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
   const ctx = canvas.getContext("2d")!;
+  ctx.filter = "saturate(1.18) contrast(1.06)"; // Browsers without filters show the plain picture
   if (picture) ctx.drawImage(picture, 0, 0, WIDTH, HEIGHT);
   else drawPlaceholder(ctx, index);
+  ctx.filter = "none";
 
-  // Shrinking and growing the strip blurs it in every browser
-  const small = document.createElement("canvas");
-  small.width = 16;
-  small.height = 4;
-  small.getContext("2d")!.drawImage(canvas, 0, HEIGHT - STRIP, WIDTH, STRIP, 0, 0, 16, 4);
-  ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(small, 0, HEIGHT - STRIP, WIDTH, STRIP);
-  ctx.fillStyle = "rgba(240, 238, 248, 0.72)";
-  ctx.fillRect(0, HEIGHT - STRIP, WIDTH, STRIP);
+  // A pale, solid label with a bold title, made smaller if it is too long
+  ctx.fillStyle = "#dbe4ec";
+  ctx.fillRect(0, HEIGHT - LABEL, WIDTH, LABEL);
   ctx.fillStyle = "#0b0909";
-  ctx.font = `500 34px ${font}`;
   ctx.textBaseline = "middle";
-  ctx.fillText(title, 36, HEIGHT - STRIP / 2);
+  ctx.font = `700 54px ${font}`;
+  const room = WIDTH - 64;
+  const wide = ctx.measureText(title).width;
+  if (wide > room) ctx.font = `700 ${Math.floor((54 * room) / wide)}px ${font}`;
+  ctx.fillText(title, 32, HEIGHT - LABEL / 2);
 
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = 4;
+  texture.anisotropy = 8;
   return texture;
 }

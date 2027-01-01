@@ -1,6 +1,6 @@
 import { Component, Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
-import { motion } from "./motion";
-import { openFan } from "./openFan";
+import { isLoaderOpen } from "../lib/loader.js";
+import { glideIn } from "./glide";
 import "./landing.css";
 
 const Spiral = lazy(() => import("./Spiral"));
@@ -43,17 +43,16 @@ type Props = {
 export default function SpiralScene({ active = true, onReady, onProgress }: Props) {
   const [scene, setScene] = useState<Scene | null>(null);
   const told = useRef(false);
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(isLoaderOpen); // Under the loading screen nobody sees the cards start
   const ready = () => {
     if (told.current) return;
     told.current = true;
     setVisible(true);
     if (onReady) onReady();
-    else if (window.matchMedia(MOVING).matches) openFan();
+    else if (window.matchMedia(MOVING).matches) glideIn();
   };
 
   useEffect(() => {
-    motion.spread = 0;
     setScene({
       webgl: hasWebGL(),
       small: window.matchMedia("(max-width: 767px)").matches,
@@ -73,7 +72,7 @@ export default function SpiralScene({ active = true, onReady, onProgress }: Prop
         {scene?.webgl && (
           <Fallback to={picture} onFail={ready}>
             <Suspense fallback={null}>
-              <div className="size-full" style={{ opacity: visible || onReady ? 1 : 0.01 }}>
+              <div className="size-full transition-opacity duration-500" style={{ opacity: visible ? 1 : 0.01 }}>
                 <Spiral
                   count={scene.small ? 12 : 24}
                   parallax={!scene.small && !scene.still}
