@@ -1,34 +1,33 @@
 /*
  * OTP Twofold: the visual layer. Plain CSS, no framework.
  * The field itself is drawn in SVG by fold.ts; this file holds the card, the type and the colours.
- * No CSS transitions or keyframes: every movement is a GSAP tween answering a real event.
+ * Movement is a GSAP tween answering a real event. Only hover and press use CSS, with the site's timing.
  */
 .tf {
-  --tf-card-top: #ffffff;
-  --tf-card-bottom: #fafafa;
-  --tf-card-ring: rgba(10, 10, 11, 0.06);
-  --tf-card-highlight: rgba(255, 255, 255, 0.9);
-  --tf-card-shadow: 0 1px 2px rgba(10, 10, 11, 0.04), 0 10px 24px -12px rgba(10, 10, 11, 0.12), 0 40px 80px -32px rgba(10, 10, 11, 0.22);
-  --tf-text: #0a0a0b;
-  --tf-text-2: rgba(10, 10, 11, 0.56);
-  --tf-text-3: rgba(10, 10, 11, 0.4);
-  --tf-ink: #0a0a0b;
-  --tf-on-ink: #ffffff;
-  --tf-digit: #0a0a0b;
-  --tf-digit-on: #ffffff;
-  --tf-well: #f2f2f4;
+  --tf-card-top: var(--color-paper);
+  --tf-card-bottom: var(--color-paper);
+  --tf-card-ring: var(--color-line);
+  --tf-card-highlight: transparent;
+  --tf-card-shadow: 0 0 0 0 transparent;
+  --tf-text: var(--color-ink);
+  --tf-text-2: var(--color-soft);
+  --tf-text-3: var(--color-soft);
+  --tf-ink: var(--color-ink);
+  --tf-on-ink: var(--color-paper);
+  --tf-digit: var(--color-ink);
+  --tf-digit-on: var(--color-paper);
+  --tf-well: var(--color-line);
   --tf-well-ring: rgba(10, 10, 11, 0.075);
   --tf-well-shade: rgba(10, 10, 11, 0.06);
   --tf-slot-dot: rgba(10, 10, 11, 0.2);
   --tf-chip: #ffffff;
   --tf-chip-shadow: 0 0 0 0.5px rgba(10, 10, 11, 0.08), 0 1px 2px rgba(10, 10, 11, 0.1), 0 6px 16px -6px rgba(10, 10, 11, 0.22);
   --tf-band: rgba(255, 255, 255, 0.24);
-  --tf-ok: #16a34a;
-  --tf-err: #e5484d;
-  /* red text needs more contrast than the red mark: 5.2:1 on the card (WCAG AA) */
-  --tf-err-text: #ce2c31;
-  --tf-font-display: var(--font-display, 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif);
-  --tf-font-text: var(--font-text, 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif);
+  --tf-ok: var(--color-accent);
+  --tf-err: var(--color-danger);
+  --tf-err-text: var(--color-danger);
+  --tf-font-display: var(--font-main);
+  --tf-font-text: var(--font-main);
 
   position: relative;
   width: 380px;
@@ -110,7 +109,7 @@
 .tf__title {
   margin: 0;
   font-family: var(--tf-font-display);
-  font-size: 24px;
+  font-size: var(--text-title);
   font-weight: 600;
   line-height: 30px;
   letter-spacing: -0.5px;
@@ -118,7 +117,7 @@
 
 .tf__sub {
   margin: 6px 0 0;
-  font-size: 14px;
+  font-size: var(--text-label);
   line-height: 20px;
   color: var(--tf-text-2);
 }
@@ -178,7 +177,7 @@
 
 .tf__digit {
   font-family: var(--tf-font-display);
-  font-size: 30px;
+  font-size: 1.875rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   fill: var(--tf-digit);
@@ -222,7 +221,7 @@
   background: transparent;
   color: transparent;
   caret-color: transparent;
-  font-size: 16px;
+  font-size: 1rem;
   opacity: 0;
   cursor: text;
 }
@@ -235,7 +234,7 @@
 .tf__status {
   height: 20px;
   margin-top: 6px;
-  font-size: 13.5px;
+  font-size: var(--text-label);
   line-height: 20px;
   color: var(--tf-text-2);
   font-variant-numeric: tabular-nums;
@@ -294,7 +293,7 @@
   align-items: center;
   gap: 7px;
   padding: 10px 4px;
-  font-size: 13.5px;
+  font-size: var(--text-label);
   font-weight: 600;
 }
 .tf .tf__link {
@@ -308,7 +307,7 @@
   display: inline-flex;
   align-items: baseline;
   padding: 10px 4px;
-  font-size: 13.5px;
+  font-size: var(--text-label);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
@@ -337,15 +336,11 @@
   width: 100%;
   height: 48px;
   border-radius: 24px;
-  background: var(--tf-ink);
-  color: var(--tf-on-ink);
+  background: var(--color-accent);
+  color: #0e1a13;
   font-family: var(--tf-font-text);
-  font-size: 15px;
+  font-size: var(--text-label);
   font-weight: 600;
-  letter-spacing: -0.1px;
-  box-shadow:
-    0 1px 2px rgba(10, 10, 11, 0.18),
-    0 12px 24px -12px rgba(10, 10, 11, 0.5);
 }
 
 /* --- helpers ------------------------------------------------------------------------ */
@@ -365,4 +360,24 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* --- hover and press, the same as every other button --------------------------------- */
+.tf :is(.tf__continue, .tf__link, .tf__resend) {
+  transition: scale calc(var(--time) * 2) var(--ease), background-color var(--time) var(--ease);
+}
+.tf :is(.tf__continue, .tf__link, .tf__resend):active:enabled {
+  scale: 0.97;
+  transition-duration: 0ms;
+}
+@media (hover: hover) {
+  .tf .tf__continue:hover {
+    background-color: color-mix(in srgb, var(--color-accent) 88%, white);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tf :is(.tf__continue, .tf__link, .tf__resend) {
+    transition: none;
+    scale: none !important;
+  }
 }

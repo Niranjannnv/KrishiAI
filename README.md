@@ -9,6 +9,11 @@ officer answers it, and the farmer sees the result. It uses sample data, and sen
 Its leaf photos are from the [IoT-RiceMobileNet rice leaf set](https://huggingface.co/datasets/Project-AgML/rice_leaf_disease_classification_bd)
 by Masud et al. (2026), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cropped and made smaller.
 
+## Design
+All sizes, colours and timings are set in `frontend/src/index.css`. Use those, and add no others.
+The screens on the home page (`frontend/public/work/`) are real pictures of this app in practice mode.
+They show the rice leaf photos credited above. `fan.webp` is the still image used without 3D.
+
 ## Architecture
 - **Frontend (`frontend/`)**: React + Vite + Tailwind CSS, mobile-first with English & Malayalam (`മലയാളം`) support.
   - **Farmer view**: Shows only the problem, approved treatment (or Krishi Bhavan fallback), local weather spray advice, and the safety disclaimer. Never exposes AI names, scores, or internal steps.

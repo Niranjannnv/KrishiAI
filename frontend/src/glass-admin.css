@@ -139,3 +139,28 @@
   background: var(--ga-well);
   border: 1px solid var(--ga-line);
 }
+
+/* Buttons move like the rest of the site. The colours come from the chosen look. */
+.ga-shell button {
+  transition:
+    filter var(--time) var(--ease),
+    scale calc(var(--time) * 2) var(--ease);
+}
+.ga-shell button:active:not(:disabled) {
+  scale: 0.97;
+  transition-duration: 0ms;
+}
+.ga-shell :is(button, input, select):focus-visible {
+  outline-color: var(--ga-ink);
+}
+@media (hover: hover) {
+  .ga-shell button:hover:not(:disabled) {
+    filter: brightness(1.12);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ga-shell button {
+    transition: none;
+    scale: none !important;
+  }
+}

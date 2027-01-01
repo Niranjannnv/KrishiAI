@@ -22,6 +22,8 @@ import {
 import { apiRequest } from "../api";
 import Logo from "./Logo";
 import OfficerQueue from "./OfficerQueue";
+import { ActionButton, StateButton } from "./StateButton";
+import { useAction } from "../lib/useAction";
 import "../glass-admin.css";
 
 const LOOKS = [
@@ -36,7 +38,6 @@ export default function AdminView({ onExitAdmin }) {
   const [adminToken, setAdminToken] = useState(() => localStorage.getItem("kfa_admin_token") || "");
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
-  const [loggingIn, setLoggingIn] = useState(false);
 
   const [look, setLook] = useState("aurora");
   const [tab, setTab] = useState("overview");
@@ -90,10 +91,8 @@ export default function AdminView({ onExitAdmin }) {
     }
   }
 
-  async function handleAdminLogin(e) {
-    e.preventDefault();
+  async function unlock() {
     setLoginError("");
-    setLoggingIn(true);
     try {
       const res = await apiRequest("/api/admin/login", {
         method: "POST",
@@ -104,10 +103,10 @@ export default function AdminView({ onExitAdmin }) {
       setPassword("");
     } catch (err) {
       setLoginError(err.message);
-    } finally {
-      setLoggingIn(false);
+      return false;
     }
   }
+  const [unlockState, runUnlock] = useAction(unlock);
 
   function handleAdminLogout() {
     localStorage.removeItem("kfa_admin_token");
@@ -120,11 +119,11 @@ export default function AdminView({ onExitAdmin }) {
       loadAll();
     } catch (err) {
       alert(err.message);
+      return false;
     }
   }
 
-  async function handleAddMedicine(e) {
-    e.preventDefault();
+  async function saveMedicine() {
     try {
       await apiRequest("/api/admin/medicines", {
         token: adminToken,
@@ -151,8 +150,10 @@ export default function AdminView({ onExitAdmin }) {
       loadAll();
     } catch (err) {
       alert(err.message);
+      return false;
     }
   }
+  const [medicineState, runMedicine] = useAction(saveMedicine);
 
   async function handleModelSwitch(modelName) {
     await apiRequest("/api/admin/model", { token: adminToken, method: "POST", body: { model_name: modelName } });
@@ -164,8 +165,7 @@ export default function AdminView({ onExitAdmin }) {
     loadAll();
   }
 
-  async function handleChangePassword(e) {
-    e.preventDefault();
+  async function changePassword() {
     setPwStatus("");
     try {
       await apiRequest("/api/admin/change-password", {
@@ -178,7 +178,16 @@ export default function AdminView({ onExitAdmin }) {
       setPwStatus("Admin password updated with multi-stage scrypt + 600k PBKDF2-SHA512 + HMAC-SHA512.");
     } catch (err) {
       setPwStatus(`Error: ${err.message}`);
+      return false;
     }
+  }
+  const [passwordState, runPassword] = useAction(changePassword);
+
+  function submit(run) {
+    return (e) => {
+      e.preventDefault();
+      run();
+    };
   }
 
   // Separate Glass Admin Login Screen
@@ -200,8 +209,8 @@ export default function AdminView({ onExitAdmin }) {
                 <Lock className="w-5 h-5" style={{ color: "var(--ga-accent)" }} />
               </div>
               <div>
-                <h1 className="text-lg font-semibold tracking-tight">KrishiAI Admin Portal</h1>
-                <p className="text-xs" style={{ color: "var(--ga-ink2)" }}>
+                <h1 className="text-body font-semibold">KrishiAI Admin Portal</h1>
+                <p className="text-label" style={{ color: "var(--ga-ink2)" }}>
                   Multi-hashed protected console
                 </p>
               </div>
@@ -209,7 +218,7 @@ export default function AdminView({ onExitAdmin }) {
             <button
               type="button"
               onClick={onExitAdmin}
-              className="inline-flex items-center gap-1 text-xs hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1 text-label hover:underline cursor-pointer"
               style={{ color: "var(--ga-ink2)" }}
             >
               <ArrowLeft className="w-3.5 h-3.5" />
@@ -217,20 +226,20 @@ export default function AdminView({ onExitAdmin }) {
             </button>
           </div>
 
-          <div className="p-3 rounded-2xl ga-well-box text-[11px] leading-relaxed" style={{ color: "var(--ga-ink2)" }}>
+          <div className="p-3 rounded-2xl ga-well-box text-label" style={{ color: "var(--ga-ink2)" }}>
             Protected by <strong>scrypt (N=16384)</strong> + <strong>PBKDF2-HMAC-SHA512 (600,000 rounds)</strong> +{" "}
             <strong>HMAC-SHA512</strong> pepper &amp; brute-force lockout.
           </div>
 
           {loginError && (
-            <div className="p-3 rounded-xl text-xs border border-red-400/40 bg-red-500/15 text-red-200">
+            <div className="p-3 rounded-xl text-label border border-red-400/40 bg-red-500/15 text-red-200">
               {loginError}
             </div>
           )}
 
-          <form onSubmit={handleAdminLogin} className="space-y-4">
+          <form onSubmit={submit(runUnlock)} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--ga-ink2)" }}>
+              <label className="block text-label font-medium mb-1.5" style={{ color: "var(--ga-ink2)" }}>
                 Admin Password
               </label>
               <input
@@ -239,17 +248,18 @@ export default function AdminView({ onExitAdmin }) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter admin password"
-                className="w-full rounded-2xl ga-well-box px-4 py-3 text-sm focus:outline-none"
+                className="w-full rounded-2xl ga-well-box px-4 py-3 text-label"
               />
             </div>
-            <button
+            <StateButton
               type="submit"
-              disabled={loggingIn}
-              className="w-full h-11 rounded-2xl font-semibold text-sm text-white cursor-pointer transition disabled:opacity-50"
+              state={unlockState}
+              busyText="Verifying multi-hash..."
+              className="w-full h-11 rounded-2xl font-semibold text-label text-white cursor-pointer transition disabled:opacity-50"
               style={{ background: "var(--ga-accent)" }}
             >
-              {loggingIn ? "Verifying multi-hash..." : "Unlock Admin Dashboard"}
-            </button>
+              Unlock Admin Dashboard
+            </StateButton>
           </form>
         </motion.div>
       </div>
@@ -289,15 +299,15 @@ export default function AdminView({ onExitAdmin }) {
             <div className="flex items-center gap-2">
               <Logo size={32} showText={false} />
               <div>
-                <span className="font-semibold text-sm block leading-none">KrishiAI</span>
-                <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: "var(--ga-accent)" }}>
+                <span className="font-semibold text-label block">KrishiAI</span>
+                <span className="text-label font-semibold uppercase tracking-wider" style={{ color: "var(--ga-accent)" }}>
                   Glass Admin
                 </span>
               </div>
             </div>
             <button
               onClick={onExitAdmin}
-              className="text-xs px-2.5 py-1 rounded-lg ga-well-box cursor-pointer"
+              className="text-label px-2.5 py-1 rounded-lg ga-well-box cursor-pointer"
               style={{ color: "var(--ga-ink2)" }}
             >
               Exit
@@ -312,7 +322,7 @@ export default function AdminView({ onExitAdmin }) {
                 <button
                   key={item.id}
                   onClick={() => setTab(item.id)}
-                  className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer"
+                  className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-label font-medium transition cursor-pointer"
                   style={{
                     background: active ? "var(--ga-well)" : "transparent",
                     color: active ? "var(--ga-ink)" : "var(--ga-ink2)",
@@ -327,7 +337,7 @@ export default function AdminView({ onExitAdmin }) {
 
           {/* Look Switcher */}
           <div className="pt-4 border-t space-y-2" style={{ borderColor: "var(--ga-line)" }}>
-            <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--ga-ink3)" }}>
+            <span className="text-label font-semibold uppercase tracking-wider" style={{ color: "var(--ga-ink3)" }}>
               Glass Theme
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -335,7 +345,7 @@ export default function AdminView({ onExitAdmin }) {
                 <button
                   key={l.id}
                   onClick={() => setLook(l.id)}
-                  className="px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer transition"
+                  className="px-2.5 py-1 rounded-lg text-label font-medium cursor-pointer transition"
                   style={{
                     background: look === l.id ? "var(--ga-accent)" : "var(--ga-well)",
                     color: look === l.id ? "#ffffff" : "var(--ga-ink2)",
@@ -349,7 +359,7 @@ export default function AdminView({ onExitAdmin }) {
 
           <button
             onClick={handleAdminLogout}
-            className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl ga-well-box text-xs font-medium cursor-pointer"
+            className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl ga-well-box text-label font-medium cursor-pointer"
             style={{ color: "var(--ga-ink2)" }}
           >
             <LogOut className="w-3.5 h-3.5" />
@@ -362,16 +372,16 @@ export default function AdminView({ onExitAdmin }) {
           {/* Top Bar */}
           <div className="ga-glass-card rounded-[22px] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-base font-semibold tracking-tight">
+              <h1 className="text-body font-semibold">
                 {navItems.find((n) => n.id === tab)?.label}
               </h1>
-              <p className="text-xs" style={{ color: "var(--ga-ink2)" }}>
+              <p className="text-label" style={{ color: "var(--ga-ink2)" }}>
                 Kerala Farm Assistant · Live Telemetry &amp; Safety Controls
               </p>
             </div>
             <button
               onClick={loadAll}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl ga-well-box text-xs font-medium cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl ga-well-box text-label font-medium cursor-pointer"
               style={{ color: "var(--ga-ink2)" }}
             >
               <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`} />
@@ -383,7 +393,7 @@ export default function AdminView({ onExitAdmin }) {
           {warnings.length > 0 && (
             <div className="ga-glass-card rounded-[22px] p-4 flex items-start gap-3">
               <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-              <div className="text-xs sm:text-sm" style={{ color: "var(--ga-ink)" }}>
+              <div className="text-label" style={{ color: "var(--ga-ink)" }}>
                 <strong>3-Month Medicine Recheck Needed:</strong>{" "}
                 <span style={{ color: "var(--ga-ink2)" }}>
                   {warnings.map((w) => `${w.crop} (${w.disease}): ${w.reason}`).join(" · ")}
@@ -397,36 +407,36 @@ export default function AdminView({ onExitAdmin }) {
               {/* 4 KPI Tiles */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="ga-glass-card rounded-[22px] p-5">
-                  <span className="text-xs" style={{ color: "var(--ga-ink2)" }}>Total Photo Checks</span>
-                  <p className="text-2xl font-semibold mt-1">{metrics.total_checks}</p>
-                  <span className="text-[11px]" style={{ color: "var(--ga-up)" }}>
+                  <span className="text-label" style={{ color: "var(--ga-ink2)" }}>Total Photo Checks</span>
+                  <p className="text-title font-semibold mt-1">{metrics.total_checks}</p>
+                  <span className="text-label" style={{ color: "var(--ga-up)" }}>
                     {metrics.agreement_rate}% AI confidence
                   </span>
                 </div>
                 <div className="ga-glass-card rounded-[22px] p-5">
-                  <span className="text-xs" style={{ color: "var(--ga-ink2)" }}>Registered Accounts</span>
-                  <p className="text-2xl font-semibold mt-1">{metrics.total_users}</p>
-                  <span className="text-[11px]" style={{ color: "var(--ga-ink3)" }}>
+                  <span className="text-label" style={{ color: "var(--ga-ink2)" }}>Registered Accounts</span>
+                  <p className="text-title font-semibold mt-1">{metrics.total_users}</p>
+                  <span className="text-label" style={{ color: "var(--ga-ink3)" }}>
                     Isolated per-user data
                   </span>
                 </div>
                 <div className="ga-glass-card rounded-[22px] p-5">
-                  <span className="text-xs" style={{ color: "var(--ga-ink2)" }}>Verified Medicines</span>
-                  <p className="text-2xl font-semibold mt-1">
+                  <span className="text-label" style={{ color: "var(--ga-ink2)" }}>Verified Medicines</span>
+                  <p className="text-title font-semibold mt-1">
                     {metrics.verified_medicines} / {metrics.total_medicines}
                   </p>
-                  <span className="text-[11px]" style={{ color: "var(--ga-ink3)" }}>
+                  <span className="text-label" style={{ color: "var(--ga-ink3)" }}>
                     CIB&amp;RC 4-check gate
                   </span>
                 </div>
                 <div className="ga-glass-card rounded-[22px] p-5">
-                  <span className="text-xs flex items-center gap-1" style={{ color: "var(--ga-ink2)" }}>
+                  <span className="text-label flex items-center gap-1" style={{ color: "var(--ga-ink2)" }}>
                     <Cpu className="w-3.5 h-3.5" /> Active AI Model
                   </span>
                   <select
                     value={metrics.active_second_ai_model}
                     onChange={(e) => handleModelSwitch(e.target.value)}
-                    className="mt-2 w-full rounded-xl ga-well-box px-2.5 py-1.5 text-xs focus:outline-none"
+                    className="mt-2 w-full rounded-xl ga-well-box px-2.5 py-1.5 text-label"
                   >
                     {Object.entries(metrics.available_models || {}).map(([k, v]) => (
                       <option key={k} value={k} style={{ color: "#000" }}>
@@ -434,7 +444,7 @@ export default function AdminView({ onExitAdmin }) {
                       </option>
                     ))}
                   </select>
-                  <span className="text-[11px] block mt-1.5" style={{ color: "var(--ga-ink3)" }}>
+                  <span className="text-label block mt-1.5" style={{ color: "var(--ga-ink3)" }}>
                     Est. Cost: ${metrics.estimated_cost_usd} ({metrics.tokens_in} in / {metrics.tokens_out} out)
                   </span>
                 </div>
@@ -443,17 +453,17 @@ export default function AdminView({ onExitAdmin }) {
               {/* Crop & District Analytics */}
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="ga-glass-card rounded-[22px] p-5 space-y-3">
-                  <h3 className="text-sm font-semibold flex items-center gap-2">
+                  <h3 className="text-label font-semibold flex items-center gap-2">
                     <BarChart3 className="w-4 h-4" style={{ color: "var(--ga-accent)" }} />
                     Checks by Crop
                   </h3>
                   {(metrics.crop_breakdown || []).length === 0 ? (
-                    <p className="text-xs" style={{ color: "var(--ga-ink3)" }}>No crop checks recorded yet.</p>
+                    <p className="text-label" style={{ color: "var(--ga-ink3)" }}>No crop checks recorded yet.</p>
                   ) : (
                     <div className="space-y-2.5">
                       {metrics.crop_breakdown.map((c) => (
                         <div key={c.crop} className="space-y-1">
-                          <div className="flex justify-between text-xs">
+                          <div className="flex justify-between text-label">
                             <span className="font-medium capitalize">{c.crop}</span>
                             <span style={{ color: "var(--ga-ink2)" }}>{c.cnt}</span>
                           </div>
@@ -473,17 +483,17 @@ export default function AdminView({ onExitAdmin }) {
                 </div>
 
                 <div className="ga-glass-card rounded-[22px] p-5 space-y-3">
-                  <h3 className="text-sm font-semibold flex items-center gap-2">
+                  <h3 className="text-label font-semibold flex items-center gap-2">
                     <MapPin className="w-4 h-4" style={{ color: "var(--ga-accent2)" }} />
                     Activity by Kerala District
                   </h3>
                   {(metrics.district_breakdown || []).length === 0 ? (
-                    <p className="text-xs" style={{ color: "var(--ga-ink3)" }}>No district data yet.</p>
+                    <p className="text-label" style={{ color: "var(--ga-ink3)" }}>No district data yet.</p>
                   ) : (
                     <div className="space-y-2.5">
                       {metrics.district_breakdown.map((d) => (
                         <div key={d.district} className="space-y-1">
-                          <div className="flex justify-between text-xs">
+                          <div className="flex justify-between text-label">
                             <span className="font-medium">{d.district}</span>
                             <span style={{ color: "var(--ga-ink2)" }}>{d.cnt}</span>
                           </div>
@@ -505,12 +515,12 @@ export default function AdminView({ onExitAdmin }) {
 
               {/* Recent AI Checks Feed */}
               <div className="ga-glass-card rounded-[22px] p-5 space-y-3">
-                <h3 className="text-sm font-semibold flex items-center gap-2">
+                <h3 className="text-label font-semibold flex items-center gap-2">
                   <Activity className="w-4 h-4" style={{ color: "var(--ga-up)" }} />
                   Recent AI Plant Checks
                 </h3>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-xs text-left">
+                  <table className="w-full text-label text-left">
                     <thead className="uppercase border-b" style={{ color: "var(--ga-ink3)", borderColor: "var(--ga-line)" }}>
                       <tr>
                         <th className="py-2">Crop</th>
@@ -548,11 +558,11 @@ export default function AdminView({ onExitAdmin }) {
           {tab === "medicines" && (
             <div className="ga-glass-card rounded-[22px] p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-base font-semibold">Approved Medicine Table (4-Check Safety Gate)</h2>
+                <h2 className="text-body font-semibold">Approved Medicine Table (4-Check Safety Gate)</h2>
                 <button
                   type="button"
                   onClick={() => setShowAddMed(!showAddMed)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-label font-semibold text-white cursor-pointer"
                   style={{ background: "var(--ga-accent)" }}
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -561,7 +571,7 @@ export default function AdminView({ onExitAdmin }) {
               </div>
 
               {showAddMed && (
-                <form onSubmit={handleAddMedicine} className="p-4 rounded-2xl ga-well-box grid sm:grid-cols-3 gap-3 text-xs">
+                <form onSubmit={submit(runMedicine)} className="p-4 rounded-2xl ga-well-box grid sm:grid-cols-3 gap-3 text-label">
                   <select
                     value={newMed.crop}
                     onChange={(e) => setNewMed({ ...newMed, crop: e.target.value })}
@@ -619,19 +629,20 @@ export default function AdminView({ onExitAdmin }) {
                     onChange={(e) => setNewMed({ ...newMed, source_page: e.target.value })}
                     className="rounded-xl ga-well-box px-3 py-2"
                   />
-                  <button
+                  <StateButton
                     type="submit"
+                    state={medicineState}
                     className="rounded-xl font-semibold text-white py-2 cursor-pointer"
                     style={{ background: "var(--ga-up)" }}
                   >
                     Save Entry
-                  </button>
+                  </StateButton>
                 </form>
               )}
 
               <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left">
-                  <thead className="text-xs uppercase border-b" style={{ color: "var(--ga-ink3)", borderColor: "var(--ga-line)" }}>
+                <table className="w-full text-label text-left">
+                  <thead className="text-label uppercase border-b" style={{ color: "var(--ga-ink3)", borderColor: "var(--ga-line)" }}>
                     <tr>
                       <th className="py-2.5">Crop &amp; Disease</th>
                       <th className="py-2.5">Medicine</th>
@@ -648,30 +659,30 @@ export default function AdminView({ onExitAdmin }) {
                           {m.crop} · {m.disease}
                         </td>
                         <td className="py-3">{m.active_ingredient}</td>
-                        <td className="py-3 text-xs" style={{ color: "var(--ga-ink2)" }}>
+                        <td className="py-3 text-label" style={{ color: "var(--ga-ink2)" }}>
                           {m.dose_per_hectare} / {m.water_volume}
                         </td>
                         <td className="py-3">{m.waiting_days ? `${m.waiting_days}d` : "Missing"}</td>
                         <td className="py-3">
                           {m.eligible_to_show ? (
-                            <span className="inline-flex items-center gap-1 text-xs font-semibold" style={{ color: "var(--ga-up)" }}>
+                            <span className="inline-flex items-center gap-1 text-label font-semibold" style={{ color: "var(--ga-up)" }}>
                               <CheckCircle className="w-3.5 h-3.5" /> Yes
                             </span>
                           ) : (
-                            <span className="text-xs text-amber-400">
+                            <span className="text-label text-amber-400">
                               No ({m.ineligibility_reasons?.[0]})
                             </span>
                           )}
                         </td>
                         <td className="py-3">
                           {!m.expert_signed_off && (
-                            <button
-                              onClick={() => handleSignOff(m.id)}
-                              className="px-3 py-1.5 rounded-xl text-xs font-medium text-white cursor-pointer"
+                            <ActionButton
+                              action={() => handleSignOff(m.id)}
+                              className="px-3 py-1.5 rounded-xl text-label font-medium text-white cursor-pointer"
                               style={{ background: "var(--ga-accent)" }}
                             >
                               Expert Sign-off
-                            </button>
+                            </ActionButton>
                           )}
                         </td>
                       </tr>
@@ -685,7 +696,7 @@ export default function AdminView({ onExitAdmin }) {
           {tab === "users" && (
             <div className="ga-glass-card rounded-[22px] p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-base font-semibold flex items-center gap-2">
+                <h2 className="text-body font-semibold flex items-center gap-2">
                   <Shield className="w-4 h-4" style={{ color: "var(--ga-accent)" }} />
                   Registered Accounts ({filteredUsers.length})
                 </h2>
@@ -696,16 +707,16 @@ export default function AdminView({ onExitAdmin }) {
                     value={userSearch}
                     onChange={(e) => setUserSearch(e.target.value)}
                     placeholder="Search name, email, phone..."
-                    className="bg-transparent text-xs focus:outline-none w-44"
+                    className="bg-transparent text-label w-44"
                   />
                 </div>
               </div>
               <div className="divide-y" style={{ borderColor: "var(--ga-line)" }}>
                 {filteredUsers.map((u) => (
-                  <div key={u.uid} className="py-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <div key={u.uid} className="py-3 flex flex-wrap items-center justify-between gap-2 text-label">
                     <div>
                       <strong>{u.display_name || u.uid}</strong>{" "}
-                      <span className="text-xs" style={{ color: "var(--ga-ink2)" }}>
+                      <span className="text-label" style={{ color: "var(--ga-ink2)" }}>
                         {u.email || u.phone || u.uid}
                         {u.age ? ` · Age ${u.age}` : ""}
                         {u.preferred_lang ? ` · ${u.preferred_lang.toUpperCase()}` : ""}
@@ -714,7 +725,7 @@ export default function AdminView({ onExitAdmin }) {
                     <select
                       value={u.role}
                       onChange={(e) => handleRoleChange(u.uid, e.target.value)}
-                      className="rounded-xl ga-well-box px-3 py-1.5 text-xs focus:outline-none"
+                      className="rounded-xl ga-well-box px-3 py-1.5 text-label"
                     >
                       <option value="farmer" style={{ color: "#000" }}>farmer</option>
                       <option value="admin" style={{ color: "#000" }}>admin</option>
@@ -727,23 +738,23 @@ export default function AdminView({ onExitAdmin }) {
 
           {tab === "security" && (
             <div className="ga-glass-card rounded-[22px] p-6 space-y-4 max-w-lg">
-              <h2 className="text-base font-semibold flex items-center gap-2">
+              <h2 className="text-body font-semibold flex items-center gap-2">
                 <KeyRound className="w-4 h-4" style={{ color: "var(--ga-accent)" }} />
                 Admin Multi-Hash Password Security
               </h2>
-              <p className="text-xs leading-relaxed" style={{ color: "var(--ga-ink2)" }}>
+              <p className="text-label" style={{ color: "var(--ga-ink2)" }}>
                 Passwords are protected using a 3-stage cryptographic pipeline:{" "}
                 <strong>scrypt (N=16384)</strong> → <strong>PBKDF2-HMAC-SHA512 (600,000 iterations)</strong> →{" "}
                 <strong>HMAC-SHA512</strong> with server pepper.
               </p>
 
               {pwStatus && (
-                <div className="p-3 rounded-xl ga-well-box text-xs">{pwStatus}</div>
+                <div className="p-3 rounded-xl ga-well-box text-label">{pwStatus}</div>
               )}
 
-              <form onSubmit={handleChangePassword} className="space-y-3">
+              <form onSubmit={submit(runPassword)} className="space-y-3">
                 <div>
-                  <label className="block text-xs mb-1" style={{ color: "var(--ga-ink2)" }}>
+                  <label className="block text-label mb-1" style={{ color: "var(--ga-ink2)" }}>
                     Current Admin Password
                   </label>
                   <input
@@ -751,11 +762,11 @@ export default function AdminView({ onExitAdmin }) {
                     required
                     value={currentPw}
                     onChange={(e) => setCurrentPw(e.target.value)}
-                    className="w-full rounded-xl ga-well-box px-3.5 py-2.5 text-sm focus:outline-none"
+                    className="w-full rounded-xl ga-well-box px-3.5 py-2.5 text-label"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs mb-1" style={{ color: "var(--ga-ink2)" }}>
+                  <label className="block text-label mb-1" style={{ color: "var(--ga-ink2)" }}>
                     New Admin Password (min 10 characters)
                   </label>
                   <input
@@ -764,16 +775,17 @@ export default function AdminView({ onExitAdmin }) {
                     minLength={10}
                     value={newPw}
                     onChange={(e) => setNewPw(e.target.value)}
-                    className="w-full rounded-xl ga-well-box px-3.5 py-2.5 text-sm focus:outline-none"
+                    className="w-full rounded-xl ga-well-box px-3.5 py-2.5 text-label"
                   />
                 </div>
-                <button
+                <StateButton
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl text-sm font-semibold text-white cursor-pointer"
+                  state={passwordState}
+                  className="px-5 py-2.5 rounded-xl text-label font-semibold text-white cursor-pointer"
                   style={{ background: "var(--ga-accent)" }}
                 >
                   Update Multi-Hashed Password
-                </button>
+                </StateButton>
               </form>
             </div>
           )}

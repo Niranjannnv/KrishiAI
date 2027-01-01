@@ -6,8 +6,6 @@ import OfficerQueue from "./OfficerQueue";
 import ReportCard from "./ReportCard";
 
 const STEPS = ["Farmer sends a photo", "Officer checks it", "Farmer gets the answer"];
-const PRIMARY =
-  "inline-flex items-center justify-center gap-2 min-h-11 px-6 py-2.5 rounded-full bg-[#0A0A0B] text-white text-sm font-medium hover:bg-black/85 cursor-pointer";
 
 /** The farmer and officer journey on sample data. Nothing is sent or saved. */
 export default function DemoView({ onExit }) {
@@ -55,31 +53,31 @@ export default function DemoView({ onExit }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F5F7] text-[#0A0A0B]">
+    <div className="min-h-screen bg-paper text-ink">
       <header className="max-w-3xl mx-auto px-4 py-5 flex items-center justify-between gap-3">
         <Logo size={38} />
         <button
           type="button"
           onClick={onExit}
-          className="inline-flex items-center gap-1.5 min-h-11 text-sm font-medium text-[#0A0A0B]/70 hover:text-[#0A0A0B] cursor-pointer"
+          className="link"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="arrow arrow-back" />
           Leave demo
         </button>
       </header>
 
       <main className="max-w-3xl mx-auto px-4 pb-12 space-y-5">
-        <p className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900">
+        <p className="p-3.5 rounded-xl border border-line text-label text-ink">
           This demo uses prepared sample results, not a live AI. Nothing is sent or saved.
         </p>
 
-        <ol className="grid grid-cols-3 gap-2 text-xs sm:text-sm">
+        <ol className="grid grid-cols-3 gap-2 text-label">
           {STEPS.map((label, i) => (
             <li
               key={label}
               aria-current={i === step ? "step" : undefined}
               className={`pt-2 border-t-2 ${
-                i <= step ? "border-[#16A34A] text-[#0A0A0B]" : "border-black/10 text-[#0A0A0B]/60"
+                i <= step ? "border-accent text-ink" : "border-line text-soft"
               } ${i === step ? "font-semibold" : ""}`}
             >
               {label}
@@ -87,7 +85,7 @@ export default function DemoView({ onExit }) {
           ))}
         </ol>
 
-        <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-semibold tracking-tight focus:outline-none">
+        <h1 ref={headingRef} tabIndex={-1} className="text-title font-semibold focus:outline-none">
           {heading}
         </h1>
 
@@ -98,10 +96,10 @@ export default function DemoView({ onExit }) {
                 key={s.id}
                 type="button"
                 onClick={() => choose(s)}
-                className="tf-surface rounded-[24px] overflow-hidden text-left cursor-pointer hover:ring-2 hover:ring-[#16A34A] focus-visible:ring-2 focus-visible:ring-[#16A34A] focus:outline-none"
+                className="card-button surface rounded-2xl overflow-hidden"
               >
                 <img src={s.image} alt="" className="w-full aspect-[4/3] object-cover" />
-                <span className="block p-4 text-sm font-medium">{s.title}</span>
+                <span className="block p-4 text-label font-medium">{s.title}</span>
               </button>
             ))}
           </div>
@@ -109,20 +107,20 @@ export default function DemoView({ onExit }) {
 
         {check && !asOfficer && (
           <>
-            <p className="text-sm text-stone-700">
+            <p className="text-label text-soft">
               The AI has a guess, but it can be wrong. So the farmer is told it is not confirmed, and the photo goes
               to an officer.
             </p>
-            <button type="button" onClick={() => setAsOfficer(true)} className={PRIMARY}>
+            <button type="button" onClick={() => setAsOfficer(true)} className="btn">
               Answer it as the officer
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="arrow" />
             </button>
           </>
         )}
 
         {asOfficer && !answered && (
           <>
-            <p className="text-sm text-stone-700">
+            <p className="text-label text-soft">
               Hint: the experts who made this photo set labelled this leaf <strong>{sample.expertLabel}</strong>.
             </p>
             <div className="-mx-4">
@@ -133,15 +131,15 @@ export default function DemoView({ onExit }) {
 
         {answered && (
           <>
-            <p className="text-sm text-stone-700">{explain(sample, check.problem)}</p>
+            <p className="text-label text-soft">{explain(sample, check.problem)}</p>
             <div className="flex flex-wrap gap-3">
-              <button type="button" onClick={restart} className={PRIMARY}>
+              <button type="button" onClick={restart} className="btn">
                 Try another photo
               </button>
               <button
                 type="button"
                 onClick={onExit}
-                className="min-h-11 px-5 py-2.5 rounded-full bg-white border border-black/10 text-sm font-medium cursor-pointer"
+                className="link"
               >
                 Go to the real app
               </button>
@@ -150,12 +148,12 @@ export default function DemoView({ onExit }) {
         )}
 
         {check && (!asOfficer || answered) && (
-          <div className="tf-surface p-6 rounded-[32px]">
+          <div className="surface p-6 rounded-2xl">
             <ReportCard item={check} />
           </div>
         )}
 
-        <p className="text-xs text-stone-600">
+        <p className="text-label text-soft">
           Leaf photos:{" "}
           <a
             className="underline"
