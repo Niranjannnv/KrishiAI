@@ -9,6 +9,10 @@ FARMER_TEXT = {
         "likely_healthy_msg": "The AI sees no problem in this photo. It can be wrong, so look at the plant again in a few days.",
         "unclear": "Not clear from this photo",
         "unclear_msg": "The AI could not tell the problem. Please take a new photo of one sick leaf, close up and in daylight.",
+        "simple_steps": [
+            "Remove the worst leaves and keep them away from the field.",
+            "Do not let water stand around the roots, and give the plants space and light.",
+        ],
         "ask_krishi_bhavan": "Please ask your Krishi Bhavan for the exact treatment.",
         "healthy_msg": "Your plant looks healthy. No medicine is needed.",
     },
@@ -20,6 +24,10 @@ FARMER_TEXT = {
         "likely_healthy_msg": "ഈ ഫോട്ടോയിൽ AI ഒരു പ്രശ്നവും കാണുന്നില്ല. ഇത് തെറ്റാകാം, അതിനാൽ കുറച്ച് ദിവസം കഴിഞ്ഞ് ചെടി വീണ്ടും നോക്കുക.",
         "unclear": "ഈ ഫോട്ടോയിൽ നിന്ന് വ്യക്തമല്ല",
         "unclear_msg": "പ്രശ്നം എന്താണെന്ന് AI-ക്ക് മനസ്സിലായില്ല. രോഗമുള്ള ഒരു ഇലയുടെ പുതിയ ഫോട്ടോ പകൽ വെളിച്ചത്തിൽ അടുത്തുനിന്ന് എടുക്കുക.",
+        "simple_steps": [
+            "കൂടുതൽ കേടുവന്ന ഇലകൾ നീക്കി വയലിൽ നിന്ന് അകലെ മാറ്റുക.",
+            "ചുവട്ടിൽ വെള്ളം കെട്ടിനിൽക്കാൻ അനുവദിക്കരുത്. ചെടികൾക്ക് അകലവും വെളിച്ചവും നൽകുക.",
+        ],
         "ask_krishi_bhavan": "കൃത്യമായ ചികിത്സയ്ക്കായി ദയവായി നിങ്ങളുടെ കൃഷിഭവനുമായി ബന്ധപ്പെടുക.",
         "healthy_msg": "നിങ്ങളുടെ ചെടി ആരോഗ്യമുള്ളതായി കാണപ്പെടുന്നു. മരുന്ന് ആവശ്യമില്ല.",
     },

@@ -14,6 +14,7 @@ from app.services.gemini_service import analyze_plant_with_ai
 from app.services.i18n import DISEASE_LABELS_ML, get_farmer_strings
 from app.services.local_model import predict_local_model
 from app.services.medicine_service import check_medicine_eligibility, get_approved_medicine_for_diagnosis
+from app.services.safe_tips import safe_reason, safe_tips
 from app.services.storage_service import photo_url, save_plant_photo
 from app.services.weather_service import build_crop_weather_precautions, fetch_weather_advice
 
@@ -84,8 +85,8 @@ def _format_farmer_response(
         "lon": row["lon"],
         "status": status,
         "problem": problem_label,
-        "reason": resolved_reason,
-        "remedies": resolved_remedies,
+        "reason": safe_reason(resolved_reason),
+        "remedies": safe_tips(resolved_remedies, lang),
         "treatment": treatment,
         "weather_advice": row["weather_advice"],
         "monthly_weather": row.get("monthly_weather") or "",
