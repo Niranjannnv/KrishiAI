@@ -296,9 +296,8 @@ export default function AdminView({ onExitAdmin }) {
         <aside className="lg:col-span-3 ga-glass-side rounded-[26px] p-5 space-y-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Logo size={32} showText={false} />
               <div>
-                <span className="font-semibold text-label block">KrishiAI</span>
+                <Logo className="block text-body" />
                 <span className="text-label font-semibold uppercase tracking-wider" style={{ color: "var(--ga-accent)" }}>
                   Glass Admin
                 </span>

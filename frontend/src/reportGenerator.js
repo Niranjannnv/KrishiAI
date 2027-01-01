@@ -108,7 +108,7 @@ async function buildReportCanvas(item, fallbackImageUrl = "") {
   ctx.fillRect(0, 0, width, 110);
   ctx.fillStyle = "#ffffff";
   ctx.font = "bold 28px system-ui, -apple-system, sans-serif";
-  ctx.fillText("KrishiAI · Kerala Farm Assistant", pad, 48);
+  ctx.fillText("KrishiAI", pad, 48);
   ctx.font = "16px system-ui, -apple-system, sans-serif";
   ctx.fillStyle = "#4ADE80";
   const dateStr = item.created_at ? new Date(item.created_at).toLocaleString() : new Date().toLocaleString();

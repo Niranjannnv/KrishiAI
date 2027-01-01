@@ -35,7 +35,7 @@ function GoogleMark() {
   );
 }
 
-export default function LoginView({ onLogin, onBack }) {
+export default function LoginView({ onLogin, onHome }) {
   const [otpMode, setOtpMode] = useState("email"); // "email" | "phone"
   const [otpEmail, setOtpEmail] = useState("");
   const [phoneDigits, setPhoneDigits] = useState("");
@@ -176,15 +176,9 @@ export default function LoginView({ onLogin, onBack }) {
           <SpiralScene />
         </Suspense>
       )}
-      <nav className="relative max-w-[100rem] w-full mx-auto px-4 sm:px-6 lg:px-10 py-5 flex items-center justify-between">
-        <Logo size={38} />
-        <button
-          type="button"
-          onClick={onBack}
-          className="link"
-        >
-          <ArrowLeft className="arrow arrow-back" />
-          Back to Home
+      <nav className="relative max-w-[100rem] w-full mx-auto px-4 sm:px-6 lg:px-10 py-5">
+        <button type="button" onClick={onHome} aria-label="KrishiAI, home" className="min-h-11 cursor-pointer">
+          <Logo />
         </button>
       </nav>
 

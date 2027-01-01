@@ -28,22 +28,28 @@ export function useMoreScenes(root: RefObject<HTMLElement | null>) {
       scan.set({}, {}, 100);
 
       // The crops: as many pixels down as the row is wide
-      const wide = gsap.matchMedia();
-      wide.add("(min-width: 768px)", () => {
-        const section = document.querySelector<HTMLElement>(".crops")!;
-        const track = document.querySelector<HTMLElement>(".crops-track")!;
-        const extra = () => track.scrollWidth - window.innerWidth;
-        const size = () => void (section.style.height = `${window.innerHeight + extra()}px`);
-        size();
-        ScrollTrigger.addEventListener("refreshInit", size);
-        scrub(".crops", { invalidateOnRefresh: true })
-          .to(track, { x: () => -extra(), duration: 1 }, 0)
-          .fromTo(".crop-image", { xPercent: -7 }, { xPercent: 7, duration: 1 }, 0);
-        return () => {
-          ScrollTrigger.removeEventListener("refreshInit", size);
-          section.style.height = "";
-        };
-      });
+      const section = document.querySelector<HTMLElement>(".crops")!;
+      const track = document.querySelector<HTMLElement>(".crops-track")!;
+      const extra = () => track.scrollWidth - window.innerWidth;
+      const size = () => void (section.style.height = `${window.innerHeight * 1.25 + extra()}px`);
+      size();
+      ScrollTrigger.addEventListener("refreshInit", size);
+      scrub(".crops", { invalidateOnRefresh: true })
+        .to(track, { x: () => -extra(), duration: 0.92 }, 0.06) // The title stands still for a moment
+        .fromTo(".crop-image", { xPercent: -7 }, { xPercent: 7, duration: 1 }, 0);
+
+      // A finger that moves sideways over the photos moves the page too
+      const pin = document.querySelector<HTMLElement>(".crops-pin")!;
+      let finger: { x: number; y: number } | null = null;
+      const touch = (e: TouchEvent) => void (finger = { x: e.touches[0].clientX, y: e.touches[0].clientY });
+      const drag = (e: TouchEvent) => {
+        if (!finger) return;
+        const { clientX: x, clientY: y } = e.touches[0];
+        if (Math.abs(finger.x - x) > Math.abs(finger.y - y)) window.scrollBy(0, (finger.x - x) * 1.6);
+        finger = { x, y };
+      };
+      pin.addEventListener("touchstart", touch, { passive: true });
+      pin.addEventListener("touchmove", drag, { passive: true });
 
       // The promise: one word after the other
       scrub(".promise", { start: "top 75%", end: "bottom 60%" }).from(".promise-word", { opacity: 0.16, stagger: 1, duration: 3 });
@@ -81,7 +87,10 @@ export function useMoreScenes(root: RefObject<HTMLElement | null>) {
       document.fonts.ready.then(() => gone || ScrollTrigger.refresh());
       return () => {
         gone = true;
-        wide.revert();
+        ScrollTrigger.removeEventListener("refreshInit", size);
+        pin.removeEventListener("touchstart", touch);
+        pin.removeEventListener("touchmove", drag);
+        section.style.height = "";
       };
     },
     { scope: root }

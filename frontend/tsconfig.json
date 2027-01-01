@@ -13,6 +13,7 @@
     "noEmit": true,
     "skipLibCheck": true,
     "allowImportingTsExtensions": true,
+    "allowJs": true,
     "types": [
       "vite/client",
       "node"
