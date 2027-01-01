@@ -47,4 +47,5 @@ The server does not start until both of these are set to new private values:
 A farmer gets a confirmed answer only when our own model and Gemini agree, and our model is sure.
 Every other photo gets the AI's answer marked "likely", with simple steps, a warning that it can be
 wrong, and no medicine. No person checks the photos. Our own model is not trained yet, so today every
-answer is "likely". No medicine is approved yet either.
+answer is "likely". No medicine is approved yet either. The AI's tips are checked too: a tip that
+names a chemical or a dose is removed before the farmer sees it (`backend/app/services/safe_tips.py`).

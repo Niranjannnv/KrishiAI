@@ -43,7 +43,7 @@ def analyze_plant_with_ai(image_bytes: bytes, user_crop: str = "auto", lang: str
                 f"1) {crop_instruction} "
                 f"2) Identify the exact plant 'problem' (disease, pest, nutrient deficiency, or 'Healthy') in {lang_label}. "
                 f"3) Give a clear 1-2 sentence 'reason' in {lang_label} explaining what caused the visible symptoms. "
-                f"4) Give 2-4 practical, safe 'remedies' as a list of short bullet points in {lang_label} (pruning, drainage, organic/cultural care; do NOT invent restricted chemical doses). "
+                f"4) Give 2-4 practical, safe 'remedies' as a list of short bullet points in {lang_label} (pruning, drainage, organic/cultural care). NEVER name a pesticide, fungicide or other chemical, a brand, or a dose, in the reason or the remedies. "
                 f'Return strict JSON: {{"crop": "<exact crop name>", "crop_confident": true, "problem": "<problem or Healthy>", "reason": "<text>", "remedies": ["<step 1>", "<step 2>"]}}.'
             )
             api_model = "gemini-3.5-flash-lite" if active_model in ("gemini-2.5-flash", "gemini-3.8-flash-free") else active_model
