@@ -1,9 +1,10 @@
-import React, { Suspense, lazy, useEffect, useState } from "react";
+import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { LogOut, Sparkles, X } from "lucide-react";
 import { apiRequest } from "./api";
 import { Loaded, Loading } from "./components/Loading";
 import Logo from "./components/Logo";
 import { openPage } from "./lib/openPage";
+import { ADMIN, CODE, FARM, HOME, SIGN_IN, TITLES, isSignIn, pageOf, sendTo, stepsIn } from "./lib/route";
 import { SmoothScroll } from "./lib/smoothScroll";
 
 const Landing = lazy(() => import("./landing/Landing"));
@@ -13,22 +14,64 @@ const FarmerView = lazy(() => import("./components/FarmerView"));
 const AdminView = lazy(() => import("./components/AdminView"));
 
 export default function App() {
-  const [isAdminRoute, setIsAdminRoute] = useState(
-    () => window.location.pathname === "/admin" || window.location.hash === "#/admin"
-  );
-  const [signingIn, setSigningIn] = useState(false);
+  const [path, setPath] = useState(() => {
+    const here = pageOf(window.location);
+    const better = sendTo(here, Boolean(localStorage.getItem("kfa_token")), true);
+    if (better) window.history.replaceState({}, "", better);
+    return better || here;
+  });
+  const isAdminRoute = path === ADMIN;
+  const entering = useRef(false); // from a correct code to the farm page
   const [token, setToken] = useState(() => localStorage.getItem("kfa_token") || "");
   const [user, setUser] = useState(null);
   const [welcomeBanner, setWelcomeBanner] = useState("");
   const [error, setError] = useState("");
 
+  function navigate(to, { replace = false } = {}) {
+    const steps = window.history.state?.steps || 0;
+    if (replace) window.history.replaceState({ steps }, "", to);
+    else window.history.pushState({ steps: stepsIn(path, steps, to) }, "", to);
+    window.scrollTo(0, 0);
+    setPath(to);
+  }
+
+  useEffect(() => void (document.title = TITLES[path]), [path]);
+
   useEffect(() => {
+    window.history.scrollRestoration = "manual"; // the page it remembers is not there yet
     const onPop = () => {
-      setIsAdminRoute(window.location.pathname === "/admin" || window.location.hash === "#/admin");
+      if (entering.current) return;
+      const next = pageOf(window.location);
+      setPath((now) => {
+        if (next !== now) window.scrollTo(0, 0);
+        return next;
+      });
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
+
+  // Back to the page before sign-in, then on to the farm page. So Back never shows a used code again.
+  async function enterFarm() {
+    const steps = window.history.state?.steps || 0;
+    if (!steps) return navigate(FARM, { replace: true });
+    entering.current = true;
+    await new Promise((done) => {
+      window.addEventListener("popstate", done, { once: true });
+      setTimeout(done, 1000);
+      window.history.go(-steps);
+    });
+    entering.current = false;
+    window.history.pushState({ steps: 0 }, "", FARM);
+    window.scrollTo(0, 0);
+    setPath(FARM);
+  }
+
+  useEffect(() => {
+    if (token && isSignIn(path) && !entering.current) enterFarm();
+    const better = sendTo(path, Boolean(token));
+    if (better) navigate(better, { replace: true });
+  }, [token, path]);
 
   useEffect(() => {
     if (isAdminRoute) return;
@@ -55,26 +98,15 @@ export default function App() {
     return () => clearTimeout(later);
   }, [token, isAdminRoute]);
 
-  function showSignIn(open, event) {
-    const ready = open ? loadLogin().catch(() => {}) : null; // The page's own loading shows any error
-    openPage(event?.currentTarget, ready, () => {
-      window.scrollTo(0, 0);
-      setSigningIn(open);
-    });
-  }
-
-  function openAdminPortal() {
-    window.history.pushState({}, "", "/admin");
-    setIsAdminRoute(true);
-  }
-
-  function exitAdminPortal() {
-    window.history.pushState({}, "", "/");
-    setIsAdminRoute(false);
+  /** Opens a page in a circle that grows from the button. */
+  function show(to, event) {
+    const ready = to === SIGN_IN ? loadLogin().catch(() => {}) : null; // The page's own loading shows any error
+    openPage(event?.currentTarget, ready, () => navigate(to));
   }
 
   function handleLogin(newToken, welcomeMsg = "") {
     localStorage.setItem("kfa_token", newToken);
+    setError("");
     setToken(newToken);
     if (welcomeMsg) setWelcomeBanner(welcomeMsg);
   }
@@ -84,40 +116,53 @@ export default function App() {
     setToken("");
     setUser(null);
     setWelcomeBanner("");
-    setSigningIn(false);
+    navigate(HOME);
   }
 
   if (isAdminRoute) {
     return (
       <Suspense fallback={<Loading />}>
-        <AdminView onExitAdmin={exitAdminPortal} />
+        <AdminView onExitAdmin={() => navigate(HOME)} />
         <SmoothScroll />
         <Loaded />
       </Suspense>
     );
   }
 
-  if (token && !user && !error) return <Loading />;
+  const notice = error && (
+    <div className="relative z-10 border-b border-danger bg-paper text-danger text-center text-label py-1.5">{error}</div>
+  );
 
-  if (!token || !user) {
+  if (path === HOME) {
     return (
       <>
-        {error && (
-          <div className="border-b border-danger bg-paper text-danger text-center text-label py-1.5">{error}</div>
-        )}
-        {signingIn ? (
-          <Suspense fallback={<Loading />}>
-            <LoginView onLogin={handleLogin} onHome={(e) => showSignIn(false, e)} />
-            <Loaded />
-          </Suspense>
-        ) : (
-          <Suspense fallback={<Loading />}>
-            <Landing onSignIn={(e) => showSignIn(true, e)} />
-          </Suspense>
-        )}
+        {notice}
+        <Suspense fallback={<Loading />}>
+          <Landing onSignIn={(e) => show(token ? FARM : SIGN_IN, e)} />
+        </Suspense>
       </>
     );
   }
+
+  if (isSignIn(path) && !token) {
+    return (
+      <>
+        {notice}
+        <Suspense fallback={<Loading />}>
+          <LoginView
+            codeStep={path === CODE}
+            onCode={() => navigate(CODE)}
+            onNoCode={() => navigate(SIGN_IN, { replace: true })}
+            onLogin={handleLogin}
+            onHome={(e) => show(HOME, e)}
+          />
+          <Loaded />
+        </Suspense>
+      </>
+    );
+  }
+
+  if (path !== FARM || !user) return <Loading />;
 
   return (
     <div className="min-h-screen bg-paper">
