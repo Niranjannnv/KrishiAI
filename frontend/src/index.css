@@ -31,7 +31,7 @@
   --text-label--line-height: 1.45;
 
   --color-night: #0b0909;
-  --color-day: #e9e6f2; /* The light part of the front page */
+  --color-day: #ffffff; /* The light part of the front page */
   --color-lavender: #b9a7ff;
 
   --color-paper: var(--color-night);

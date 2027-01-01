@@ -61,6 +61,17 @@ export function useMoreScenes(root: RefObject<HTMLElement | null>) {
         .fromTo(".wordmark", { backgroundPosition: "50% 0%" }, { backgroundPosition: "50% 100%", duration: 1 }, 0)
         .from(".wordmark", { yPercent: 30, duration: 1 }, 0);
 
+      for (const sketches of gsap.utils.toArray<HTMLElement>(".sketches")) {
+        if (sketches.closest(".scene-steps")) continue; // useScrollScene draws those
+        gsap.from(sketches.querySelectorAll(".sketch-line"), {
+          strokeDashoffset: 1,
+          duration: 1.4,
+          stagger: 0.05,
+          ease: "power1.inOut",
+          scrollTrigger: { trigger: sketches, start: "top 65%" },
+        });
+      }
+
       for (const el of gsap.utils.toArray<HTMLElement>("[data-rise]")) {
         gsap.from(el, { y: 48, opacity: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%" } });
       }
