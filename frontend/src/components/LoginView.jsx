@@ -66,7 +66,11 @@ export default function LoginView({ onLogin, onBack }) {
       });
       onLogin(res.token, res.welcome_message || "");
     } catch (err) {
-      setError(`Google Sign-in failed: ${err.message}`);
+      setError(
+        err.code === "auth/unauthorized-domain"
+          ? "Google sign-in does not work on this web address yet. Please use an OTP."
+          : `Google Sign-in failed: ${err.message}`
+      );
       return false;
     }
   }
@@ -282,7 +286,7 @@ export default function LoginView({ onLogin, onBack }) {
                       Sign in to KrishiAI
                     </h1>
                     <p className="text-label text-soft">
-                      Continue with Google or verify with a free OTP
+                      Continue with Google or verify with an OTP
                     </p>
                   </div>
 
@@ -301,7 +305,7 @@ export default function LoginView({ onLogin, onBack }) {
                   <div className="relative flex py-1 items-center">
                     <div className="flex-grow border-t border-line" />
                     <span className="flex-shrink mx-3 text-label text-soft uppercase font-medium">
-                      or Real Free OTP
+                      or use an OTP
                     </span>
                     <div className="flex-grow border-t border-line" />
                   </div>
@@ -316,7 +320,7 @@ export default function LoginView({ onLogin, onBack }) {
                       aria-pressed={otpMode === "email"}
                         className="btn-plain px-2"
                     >
-                      Email OTP (Free)
+                      Email OTP
                     </button>
                     <button
                       type="button"

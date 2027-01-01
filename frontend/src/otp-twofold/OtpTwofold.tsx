@@ -643,7 +643,7 @@ export function OtpTwofold({
           <Swap id={verified ? 'verified' : 'entry'} delay={0.05} reduce={reduce}>
             {verified ? (
               <>
-                You’re signed in to Starloom.
+                You’re signed in to KrishiAI.
                 <br />
                 This device is now trusted.
               </>

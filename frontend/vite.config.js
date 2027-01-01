@@ -10,7 +10,7 @@ export default defineConfig({
         // By path, so that code shared by all pages cannot end up inside the animation chunk
         manualChunks(id) {
           if (/commonjsHelpers|preload-helper|node_modules\/(react|react-dom|scheduler)\//.test(id)) return "react";
-          if (/node_modules\/(framer-motion|motion-dom|motion-utils|gsap)\//.test(id)) return "motion";
+          if (/node_modules\/(framer-motion|motion-dom|motion-utils)\//.test(id)) return "motion";
           if (/node_modules\/@?firebase\//.test(id)) return "firebase";
         },
       },

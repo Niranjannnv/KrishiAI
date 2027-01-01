@@ -2,8 +2,8 @@ import React, { Suspense, lazy, useEffect, useState } from "react";
 import { LogOut, Sparkles, X } from "lucide-react";
 import { apiRequest } from "./api";
 import Logo from "./components/Logo";
-import Home from "./components/Home";
 
+const Landing = lazy(() => import("./landing/Landing"));
 const LoginView = lazy(() => import("./components/LoginView"));
 const FarmerView = lazy(() => import("./components/FarmerView"));
 const AdminView = lazy(() => import("./components/AdminView"));
@@ -81,6 +81,14 @@ export default function App() {
     );
   }
 
+  if (token && !user && !error) {
+    return (
+      <div className="min-h-screen bg-paper flex items-center justify-center text-label text-soft">
+        Opening KrishiAI...
+      </div>
+    );
+  }
+
   if (!token || !user) {
     return (
       <>
@@ -92,7 +100,9 @@ export default function App() {
             <LoginView onLogin={handleLogin} onBack={() => showSignIn(false)} />
           </Suspense>
         ) : (
-          <Home onSignIn={() => showSignIn(true)} />
+          <Suspense fallback={<div className="min-h-screen bg-night" />}>
+            <Landing onSignIn={() => showSignIn(true)} />
+          </Suspense>
         )}
       </>
     );

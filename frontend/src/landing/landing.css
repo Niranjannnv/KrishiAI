@@ -1,0 +1,206 @@
+@font-face {
+  font-family: "Geist";
+  src: url("./Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Pixel";
+  src: url("./GeistPixel-Square.woff2") format("woff2");
+  font-display: swap;
+}
+
+.landing {
+  position: relative;
+  overflow-x: clip;
+  background-color: var(--color-night);
+  color: white;
+  font-family: var(--font-sans);
+}
+.landing :focus-visible {
+  outline: 2px solid var(--color-lavender);
+  outline-offset: 3px;
+}
+.landing .on-day :focus-visible {
+  outline-color: var(--color-night);
+}
+
+/* --- without movement: two ordinary sections, one under the other --- */
+.stage {
+  position: relative;
+}
+.scene-hero {
+  position: relative;
+  height: 100svh;
+  min-height: 36rem;
+  overflow: hidden;
+}
+.glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60rem 36rem at 0% 105%, rgb(110 62 30 / 0.3), transparent 70%);
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+}
+.hero-copy {
+  position: absolute;
+  inset-inline: 0;
+  top: 56%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.hero-copy button {
+  pointer-events: auto;
+}
+.rise {
+  display: none;
+}
+.scene-steps {
+  background-color: var(--color-day);
+  color: var(--color-night);
+  padding: 6rem 1.25rem;
+}
+.phrase-copy {
+  display: none;
+}
+.phrase {
+  font-size: clamp(2.5rem, 6vw, 5.5rem);
+}
+
+.headline {
+  font-size: clamp(2.35rem, 6.1vw, 6.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+.line {
+  display: grid;
+  white-space: nowrap;
+}
+.line > * {
+  grid-area: 1 / 1;
+  justify-self: start;
+}
+.pixel {
+  font-family: var(--font-pixel);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  color: var(--color-lavender);
+}
+.letters {
+  display: none;
+}
+.letters > span {
+  display: inline-block;
+  white-space: pre;
+}
+
+.step {
+  transform: rotate(calc(var(--from-middle) * 2.5deg)) translateY(calc(var(--distance) * 0.6rem));
+}
+
+.loader {
+  position: absolute;
+  right: 16%;
+  top: 34%;
+  width: 10rem;
+  aspect-ratio: 2 / 3;
+  border: 1px solid rgb(185 167 255 / 0.35);
+  border-radius: 0.9rem;
+  rotate: 12deg;
+  animation: wait 1.2s ease-in-out infinite alternate;
+}
+@keyframes wait {
+  from {
+    opacity: 0.25;
+  }
+}
+
+/* --- with movement: both sections share one pinned screen --- */
+.moving .top-bar {
+  position: fixed;
+}
+.moving .stage {
+  height: 100svh;
+  overflow: hidden;
+}
+.moving .scene-hero {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  height: auto;
+}
+.moving .rise {
+  display: block;
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  height: 200%;
+  background: linear-gradient(transparent, var(--color-lavender) 28%, var(--color-day) 50%);
+}
+.moving .scene-steps {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  background: none;
+  visibility: hidden;
+}
+.moving .letters,
+.moving .phrase-copy {
+  display: block;
+}
+.moving .phrases {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.moving .phrase {
+  margin: 0;
+  font-size: 11.6vw;
+  line-height: 0.98;
+}
+.moving .steps {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 15svh;
+}
+
+@media (max-width: 767px) {
+  .canvas {
+    bottom: 42%;
+    mask-image: linear-gradient(black 78%, transparent);
+  }
+  .hero-copy {
+    top: auto;
+    bottom: 5svh;
+    transform: none;
+  }
+  .moving .steps {
+    bottom: 4svh;
+  }
+  .step {
+    transform: none;
+  }
+  .loader {
+    left: 40%;
+    width: 6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader {
+    animation: none;
+  }
+  .scene-hero {
+    animation: fade 600ms ease-out;
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+}
