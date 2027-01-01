@@ -358,8 +358,10 @@
 .moving .top-bar {
   position: fixed;
 }
+/* As tall as the screen without the phone's address bar, which hides during a scroll. A shorter stage leaves a gap. */
 .moving .stage {
-  height: 100svh;
+  --address-bar: calc(100lvh - 100svh);
+  height: 100lvh;
   overflow: hidden;
 }
 .moving .scene-hero {
@@ -468,16 +470,16 @@
     width: min(100%, calc(36svh + 3rem));
   }
   .canvas {
-    bottom: 42%;
+    bottom: calc(42% + var(--address-bar, 0px) / 2);
     mask-image: linear-gradient(black 78%, transparent);
   }
   .hero-copy {
     top: auto;
-    bottom: 5svh;
+    bottom: calc(5svh + var(--address-bar, 0px));
     transform: none;
   }
   .moving .steps {
-    bottom: 4svh;
+    bottom: calc(4svh + var(--address-bar, 0px));
   }
   .step {
     transform: none;

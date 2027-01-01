@@ -40,10 +40,10 @@ export default function Landing({ onSignIn }: { onSignIn: () => void }) {
     async function open() {
       await Promise.race([document.fonts.ready, new Promise((done) => setTimeout(done, 1500))]);
       await hideLoader();
-      await playIntro();
+      playIntro();
     }
   }, [playIntro]);
-  // The cards wait as a small closed deck, which is light to draw, and open after the letters
+  // The cards open while the letters play, so the first screen is never empty
   const cardsReady = useCallback(async () => {
     await show();
     if (document.documentElement.classList.contains("moving")) openFan();
