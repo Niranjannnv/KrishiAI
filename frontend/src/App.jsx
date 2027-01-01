@@ -6,15 +6,12 @@ import Home from "./components/Home";
 
 const LoginView = lazy(() => import("./components/LoginView"));
 const FarmerView = lazy(() => import("./components/FarmerView"));
-const DemoView = lazy(() => import("./components/DemoView"));
-const OfficerQueue = lazy(() => import("./components/OfficerQueue"));
 const AdminView = lazy(() => import("./components/AdminView"));
 
 export default function App() {
   const [isAdminRoute, setIsAdminRoute] = useState(
     () => window.location.pathname === "/admin" || window.location.hash === "#/admin"
   );
-  const [isDemoRoute, setIsDemoRoute] = useState(() => window.location.pathname === "/demo");
   const [signingIn, setSigningIn] = useState(false);
   const [token, setToken] = useState(() => localStorage.getItem("kfa_token") || "");
   const [user, setUser] = useState(null);
@@ -24,7 +21,6 @@ export default function App() {
   useEffect(() => {
     const onPop = () => {
       setIsAdminRoute(window.location.pathname === "/admin" || window.location.hash === "#/admin");
-      setIsDemoRoute(window.location.pathname === "/demo");
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -47,12 +43,6 @@ export default function App() {
         localStorage.removeItem("kfa_token");
       });
   }, [token, isAdminRoute]);
-
-  function showDemo(open) {
-    window.history.pushState({}, "", open ? "/demo" : "/");
-    window.scrollTo(0, 0);
-    setIsDemoRoute(open);
-  }
 
   function showSignIn(open) {
     window.scrollTo(0, 0);
@@ -91,14 +81,6 @@ export default function App() {
     );
   }
 
-  if (isDemoRoute) {
-    return (
-      <Suspense fallback={<div className="min-h-screen bg-paper flex items-center justify-center text-label">Loading demo...</div>}>
-        <DemoView onExit={() => showDemo(false)} />
-      </Suspense>
-    );
-  }
-
   if (!token || !user) {
     return (
       <>
@@ -110,7 +92,7 @@ export default function App() {
             <LoginView onLogin={handleLogin} onBack={() => showSignIn(false)} />
           </Suspense>
         ) : (
-          <Home onSignIn={() => showSignIn(true)} onTryDemo={() => showDemo(true)} />
+          <Home onSignIn={() => showSignIn(true)} />
         )}
       </>
     );
@@ -159,16 +141,12 @@ export default function App() {
 
       <main className="py-4">
         <Suspense fallback={<div className="max-w-3xl mx-auto p-6 text-center text-label text-soft">Loading workspace...</div>}>
-          {user.role === "officer" ? (
-            <OfficerQueue token={token} />
-          ) : (
-            <FarmerView
-              key={user.uid}
-              token={token}
-              user={user}
-              onLangChange={(l) => setUser({ ...user, preferred_lang: l })}
-            />
-          )}
+          <FarmerView
+            key={user.uid}
+            token={token}
+            user={user}
+            onLangChange={(l) => setUser({ ...user, preferred_lang: l })}
+          />
         </Suspense>
       </main>
     </div>

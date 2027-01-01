@@ -2,7 +2,7 @@ import React from "react";
 import { AlertTriangle, CheckCircle2, CloudRain, FileText, Image as ImageIcon, MapPin } from "lucide-react";
 import { ActionButton } from "./StateButton";
 
-/** One photo result as the farmer sees it. Used by the real app and by the demo. */
+/** One photo result as the farmer sees it. */
 export default function ReportCard({ item, lang = "en", fallbackImg = "" }) {
   return (
     <div className="space-y-3">
@@ -15,7 +15,7 @@ export default function ReportCard({ item, lang = "en", fallbackImg = "" }) {
         <>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              {item.status === "pending_officer" ? (
+              {item.status === "ai_answer" ? (
                 <AlertTriangle className="w-5 h-5 text-soft shrink-0" />
               ) : (
                 <CheckCircle2 className="w-5 h-5 text-soft shrink-0" />
@@ -71,7 +71,7 @@ export default function ReportCard({ item, lang = "en", fallbackImg = "" }) {
           {item.treatment?.message && (
             <p
               className={`p-3.5 rounded-xl border text-label ${
-                item.status === "pending_officer"
+                item.status === "ai_answer"
                   ? "border-ink text-ink"
                   : "border-line text-ink"
               }`}

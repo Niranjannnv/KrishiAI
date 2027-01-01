@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 
-const PICTURES = ["history", "weather", "officer", "scan", "answer"].map((name) => `/work/${name}.webp`);
+const PICTURES = ["history", "weather", "remedies", "scan", "answer"].map((name) => `/work/${name}.webp`);
 const ALT =
-  "Five KrishiAI screens: past checks, the weather advice, the officer's page, a leaf photo to check, and its result in Malayalam";
+  "Five KrishiAI screens: past checks, the weather advice, the simple steps to try, a leaf photo to check, and its result in Malayalam";
 
 /** The fan of app screens. The 3D code loads after the headline is in. Without 3D it is a still image. */
 export default function HeroCards({ after }) {

@@ -29,6 +29,9 @@ def _format_farmer_response(
 ) -> dict:
     """Ensure the farmer NEVER sees AI names, confidence scores, or internal steps."""
     strings = get_farmer_strings(lang)
+    # Without a final diagnosis the two AIs did not agree, so the answer is only likely.
+    # "pending_officer" is on old photos, from when a person had to answer these.
+    status = row["status"] if row.get("final_diagnosis") else "ai_answer"
     diag = row.get("final_diagnosis") or row.get("gemini_pred")
     if diag == "not sure":
         diag = row.get("local_model_pred")
@@ -38,9 +41,13 @@ def _format_farmer_response(
         problem_label = diag
 
     treatment = None
-    if row["status"] == "pending_officer":
-        problem_label = strings["not_confirmed"].format(problem=problem_label)
-        treatment = {"type": "pending_officer", "message": strings["pending_officer"]}
+    if status == "ai_answer":
+        if not diag or diag == "not sure":
+            problem_label, message = strings["unclear"], strings["unclear_msg"]
+        else:
+            problem_label = strings["likely"].format(problem=problem_label)
+            message = strings["likely_healthy_msg" if diag.lower() == "healthy" else "likely_msg"]
+        treatment = {"type": "ai_answer", "message": message}
     elif diag and diag.lower() == "healthy":
         treatment = {"type": "healthy", "message": strings["healthy_msg"]}
     elif med is not None:
@@ -75,7 +82,7 @@ def _format_farmer_response(
         "panchayat": row["panchayat"],
         "lat": row["lat"],
         "lon": row["lon"],
-        "status": row["status"],
+        "status": status,
         "problem": problem_label,
         "reason": resolved_reason,
         "remedies": resolved_remedies,
@@ -155,7 +162,8 @@ async def submit_photo_check(
     else:
         local_pred, local_conf = "not sure", 0.0
 
-    # Only two AIs that agree, with ours sure, can answer. Anything else goes to an officer.
+    # Only two AIs that agree, with ours sure, can confirm an answer and show a medicine.
+    # Anything else is shown as likely, with simple steps and no medicine.
     agreed = local_pred.lower() == problem.lower() and local_conf >= settings.local_confidence_threshold
     med = get_approved_medicine_for_diagnosis(known_crop, problem) if agreed else None
     weather = await fetch_weather_advice(use_lat, use_lon, lang=lang)
@@ -181,7 +189,7 @@ async def submit_photo_check(
                 local_pred, local_conf, problem, ai_result["model_used"],
                 ai_result["tokens_in"], ai_result["tokens_out"], ai_result["estimated_cost_usd"],
                 1 if agreed else 0, problem if agreed else None, reason_text, json.dumps(remedies_list),
-                "auto_approved" if agreed else "pending_officer",
+                "auto_approved",
                 med["id"] if med else None, weather["advice"], monthly_weather, weather_precautions,
                 1 if farmer_requests_call else 0, now,
             ),

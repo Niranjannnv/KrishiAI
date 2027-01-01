@@ -85,7 +85,7 @@ class RoleChange(BaseModel):
 
 
 @router.get("/medicines")
-def list_medicines(user: dict = Depends(require_role("admin", "officer"))):
+def list_medicines(user: dict = Depends(require_role("admin"))):
     with get_db() as conn:
         rows = conn.execute("SELECT * FROM medicines ORDER BY crop, disease").fetchall()
         items = []
@@ -122,7 +122,7 @@ def add_medicine(payload: MedicineCreate, user: dict = Depends(require_role("adm
 
 
 @router.post("/medicines/{med_id}/sign-off")
-def sign_off_medicine(med_id: str, user: dict = Depends(require_role("admin", "officer"))):
+def sign_off_medicine(med_id: str, user: dict = Depends(require_role("admin"))):
     now = datetime.now(timezone.utc).isoformat()
     with get_db() as conn:
         row = conn.execute("SELECT * FROM medicines WHERE id = ?", (med_id,)).fetchone()
@@ -145,7 +145,6 @@ def get_admin_metrics(user: dict = Depends(require_role("admin"))):
     with get_db() as conn:
         total = conn.execute("SELECT COUNT(*) AS n FROM photo_checks").fetchone()["n"]
         agreed = conn.execute("SELECT COUNT(*) AS n FROM photo_checks WHERE agreed = 1").fetchone()["n"]
-        pending = conn.execute("SELECT COUNT(*) AS n FROM photo_checks WHERE status = 'pending_officer'").fetchone()["n"]
         total_users = conn.execute("SELECT COUNT(*) AS n FROM users").fetchone()["n"]
         total_meds = conn.execute("SELECT COUNT(*) AS n FROM medicines").fetchone()["n"]
         verified_meds = conn.execute("SELECT COUNT(*) AS n FROM medicines WHERE expert_signed_off = 1").fetchone()["n"]
@@ -172,7 +171,6 @@ def get_admin_metrics(user: dict = Depends(require_role("admin"))):
     return {
         "total_checks": total,
         "dual_ai_agreed": agreed,
-        "pending_officer": pending,
         "total_users": total_users,
         "total_medicines": total_meds,
         "verified_medicines": verified_meds,
@@ -209,8 +207,8 @@ def list_users(user: dict = Depends(require_role("admin"))):
 
 @router.patch("/users/{target_uid}/role")
 def change_user_role(target_uid: str, payload: RoleChange, user: dict = Depends(require_role("admin"))):
-    if payload.role not in ("farmer", "officer", "admin"):
-        raise HTTPException(status_code=400, detail="Role must be farmer, officer, or admin.")
+    if payload.role not in ("farmer", "admin"):
+        raise HTTPException(status_code=400, detail="Role must be farmer or admin.")
     with get_db() as conn:
         cur = conn.execute("UPDATE users SET role = ? WHERE uid = ?", (payload.role, target_uid))
         if cur.rowcount == 0:

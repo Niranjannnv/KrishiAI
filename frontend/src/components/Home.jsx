@@ -86,7 +86,7 @@ function Hills() {
   );
 }
 
-export default function Home({ onSignIn, onTryDemo }) {
+export default function Home({ onSignIn }) {
   const [playReveal] = useState(() => !revealed);
   const [step, setStep] = useState(0);
   const hero = useRef(null);
@@ -193,9 +193,6 @@ export default function Home({ onSignIn, onTryDemo }) {
                   Get Started / Sign in
                   <ArrowRight className="arrow" />
                 </button>
-                <button type="button" onClick={onTryDemo} className="link">
-                  Try the demo, no sign-in
-                </button>
                 <a href="#about-plan" className="link">
                   See How It Works
                 </a>
@@ -270,6 +267,20 @@ export default function Home({ onSignIn, onTryDemo }) {
         <footer className="pt-8 border-t border-line flex flex-wrap items-center justify-between gap-3 text-label text-soft">
           <span>KrishiAI · Kerala Farm Assistant</span>
           <span>Direct Farmer-to-AI Crop Care</span>
+          <span className="w-full">
+            Rice leaf photos:{" "}
+            <a
+              className="underline"
+              href="https://huggingface.co/datasets/Project-AgML/rice_leaf_disease_classification_bd"
+            >
+              IoT-RiceMobileNet leaf set
+            </a>{" "}
+            by Masud et al.,{" "}
+            <a className="underline" href="https://creativecommons.org/licenses/by/4.0/">
+              CC BY 4.0
+            </a>
+            , cropped.
+          </span>
         </footer>
       </section>
     </div>

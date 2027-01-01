@@ -38,14 +38,8 @@ def _make_blurry_image_bytes() -> bytes:
 
 
 def test_role_based_access_control():
-    r_farmer = client.get("/api/officer/queue", headers={"Authorization": "Bearer demo-farmer"})
+    r_farmer = client.get("/api/admin/metrics", headers={"Authorization": "Bearer demo-farmer"})
     assert r_farmer.status_code == 403
-
-    r_officer = client.get("/api/officer/queue", headers={"Authorization": "Bearer demo-officer"})
-    assert r_officer.status_code == 200
-
-    r_admin_only = client.get("/api/admin/metrics", headers={"Authorization": "Bearer demo-officer"})
-    assert r_admin_only.status_code == 403
 
     r_admin = client.get("/api/admin/metrics", headers={"Authorization": "Bearer demo-admin"})
     assert r_admin.status_code == 200

@@ -21,7 +21,6 @@ import {
 } from "lucide-react";
 import { apiRequest } from "../api";
 import Logo from "./Logo";
-import OfficerQueue from "./OfficerQueue";
 import { ActionButton, StateButton } from "./StateButton";
 import { useAction } from "../lib/useAction";
 import "../glass-admin.css";
@@ -268,7 +267,6 @@ export default function AdminView({ onExitAdmin }) {
 
   const navItems = [
     { id: "overview", label: "Overview & Analytics", icon: LayoutDashboard },
-    { id: "photos", label: "Photos to Answer", icon: Search },
     { id: "medicines", label: "Medicine Gate", icon: Pill },
     { id: "users", label: "Users & Roles", icon: Users },
     { id: "security", label: "Security", icon: KeyRound },
@@ -552,8 +550,6 @@ export default function AdminView({ onExitAdmin }) {
               </div>
             </div>
           )}
-
-          {tab === "photos" && <OfficerQueue token={adminToken} />}
 
           {tab === "medicines" && (
             <div className="ga-glass-card rounded-[22px] p-6 space-y-4">

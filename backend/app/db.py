@@ -38,12 +38,6 @@ def crop_key(crop: str) -> str:
     return crop.lower().split("(")[0].strip()
 
 
-def officer_choices(crop: str, suggestion: str | None) -> list[str]:
-    """The fixed answers an officer can give. Crops without a list offer the suggested problem."""
-    known = CROP_DISEASES.get(crop_key(crop)) or [suggestion or "Healthy", "Healthy"]
-    return list(dict.fromkeys([*known, "Not on our list", "Photo not clear"]))
-
-
 MODEL_PRICING_PER_1M = {
     "gemini-3.5-flash-lite": {"in": 0.0, "out": 0.0, "label": "Gemini 3.5 Flash-Lite (Free Tier)"},
     "gemini-3.8-flash-free": {"in": 0.0, "out": 0.0, "label": "Gemini 3.8 Flash (Free Tier)"},
@@ -334,7 +328,6 @@ def _seed_initial_data(db_path: str | None = None) -> None:
         # Seed demo users
         users = [
             ("demo-farmer", "+919876543210", "farmer@kerala.example", "Rajan (Farmer)", "farmer", "en"),
-            ("demo-officer", None, "officer@krishibhavan.example", "Dr. Meera (Agri Officer)", "officer", "en"),
             ("demo-admin", None, "admin@keralafarm.example", "Niranjan (Admin)", "admin", "en"),
         ]
         if not settings.demo_mode:
@@ -425,7 +418,7 @@ def _seed_initial_data(db_path: str | None = None) -> None:
         )
         conn.execute("DELETE FROM guide_chunks WHERE id = 'chunk-2'")
 
-        # Seed Official Crop Guide Chunks for Officer RAG helper
+        # Seed Official Crop Guide Chunks for the RAG helper
         chunks = [
             (
                 "chunk-1", "KAU Rice Crop Protection Guide", 14, "rice",
@@ -456,7 +449,7 @@ def _seed_initial_data(db_path: str | None = None) -> None:
             (settings.gemini_model,),
         )
 
-        # Seed a couple of sample outbreak/history checks for demoing the Officer Map & Queue
+        # Seed a couple of sample checks for practice mode
         sample_checks = [
             (
                 str(uuid.uuid4()), "demo-farmer", "rice", "sample_rice_blast.jpg",
@@ -469,7 +462,7 @@ def _seed_initial_data(db_path: str | None = None) -> None:
                 str(uuid.uuid4()), "demo-farmer", "banana", "sample_banana_sigatoka.jpg",
                 "Thrissur", "Chalakudy", 10.5276, 76.2144, 98.2,
                 "Sigatoka Leaf Spot", 0.68, "Cordana Leaf Spot", "gemini-2.5-flash", 3010, 510, 0.0,
-                0, None, "pending_officer", None, None, None,
+                0, None, "auto_approved", None, None, None,
                 "Rain expected tomorrow. Wait before spraying.", 0, now
             ),
         ]
