@@ -504,3 +504,21 @@
     }
   }
 }
+
+/* The words under the dot picture on the sign-in page */
+.dot-caption {
+  color: var(--color-lavender);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dot-caption {
+    animation: dot-caption 600ms steps(12);
+  }
+  @keyframes dot-caption {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+}

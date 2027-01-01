@@ -10,7 +10,7 @@ import Logo from "./Logo";
 import { StateButton } from "./StateButton";
 
 // Only laptops show the card spiral, so phones never download it
-const SpiralScene = lazy(() => import("../landing/SpiralScene"));
+const DotScene = lazy(() => import("../landing/DotScene"));
 
 function GoogleMark() {
   return (
@@ -173,7 +173,7 @@ export default function LoginView({ onLogin, onHome }) {
     <div className="relative min-h-screen overflow-hidden bg-paper text-ink flex flex-col">
       {wide && (
         <Suspense fallback={null}>
-          <SpiralScene />
+          <DotScene />
         </Suspense>
       )}
       <nav className="relative max-w-[100rem] w-full mx-auto px-4 sm:px-6 lg:px-10 py-5">
