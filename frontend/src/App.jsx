@@ -3,7 +3,7 @@ import { LogOut, Sparkles, X } from "lucide-react";
 import { apiRequest } from "./api";
 import { Loaded, Loading } from "./components/Loading";
 import Logo from "./components/Logo";
-import { pixelWipe } from "./landing/pixelWipe";
+import { openPage } from "./lib/openPage";
 
 const Landing = lazy(() => import("./landing/Landing"));
 const loadLogin = () => import("./components/LoginView");
@@ -56,8 +56,7 @@ export default function App() {
 
   function showSignIn(open, event) {
     const ready = open ? loadLogin().catch(() => {}) : null; // The page's own loading shows any error
-    pixelWipe(event?.currentTarget ?? null, async () => {
-      await ready;
+    openPage(event?.currentTarget, ready, () => {
       window.scrollTo(0, 0);
       setSigningIn(open);
     });
