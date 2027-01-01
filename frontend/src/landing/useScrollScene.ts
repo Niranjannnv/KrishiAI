@@ -44,7 +44,8 @@ export function useScrollScene(root: RefObject<HTMLElement | null>) {
         scrollTrigger: {
           trigger: ".stage",
           start: "top top",
-          end: "+=250%",
+          // Short on phones: with a long scene, the first swipes seem to do nothing
+          end: () => (window.innerWidth < 768 ? "+=110%" : "+=250%"),
           pin: true,
           scrub: 1,
           invalidateOnRefresh: true,

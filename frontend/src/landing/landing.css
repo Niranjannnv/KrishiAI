@@ -88,23 +88,6 @@
   transform: rotate(calc(var(--from-middle) * 2.5deg)) translateY(calc(var(--distance) * 0.6rem));
 }
 
-.loader {
-  position: absolute;
-  right: 16%;
-  top: 34%;
-  width: 10rem;
-  aspect-ratio: 2 / 3;
-  border: 1px solid rgb(185 167 255 / 0.35);
-  border-radius: 0.9rem;
-  rotate: 12deg;
-  animation: wait 1.2s ease-in-out infinite alternate;
-}
-@keyframes wait {
-  from {
-    opacity: 0.25;
-  }
-}
-
 /* --- the longer page below ------------------------------------------------- */
 .display {
   font-size: clamp(2.25rem, 4.6vw, 4.75rem);
@@ -232,11 +215,11 @@
   border-radius: 1.75rem;
 }
 .crop-tall .crop-frame {
-  height: min(62svh, 40rem);
+  height: min(62svh, 40rem, 96vw);
   aspect-ratio: 3 / 4;
 }
 .crop-wide .crop-frame {
-  height: min(46svh, 30rem);
+  height: min(46svh, 30rem, 58vw);
   aspect-ratio: 4 / 3;
 }
 .crop-image {
@@ -442,32 +425,34 @@
   position: sticky;
   top: 0;
 }
+.moving .crops-pin {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  height: 100svh;
+  overflow: hidden;
+  padding-block: 4rem 0;
+  touch-action: pan-y;
+}
+.moving .crops-intro {
+  margin-right: 4vw;
+}
+.moving .crop-low {
+  translate: 0 3svh;
+}
+/* A little wider than its frame, so it can drift inside it */
+.moving .crop-image {
+  width: 118%;
+  max-width: none;
+  margin-left: -9%;
+}
+
 @media (min-width: 768px) {
   .toon {
     width: 100%;
     min-height: 0;
     flex: 1 1 0;
-  }
-  .moving .crops-pin {
-    position: sticky;
-    top: 0;
-    display: flex;
-    align-items: center;
-    height: 100svh;
-    overflow: hidden;
-    padding-block: 4rem 0;
-  }
-  .moving .crops-intro {
-    margin-right: 4vw;
-  }
-  .moving .crop-low {
-    translate: 0 3svh;
-  }
-  /* A little wider than its frame, so it can drift inside it */
-  .moving .crop-image {
-    width: 118%;
-    max-width: none;
-    margin-left: -9%;
   }
 }
 
@@ -497,19 +482,12 @@
   .step {
     transform: none;
   }
-  .loader {
-    left: 40%;
-    width: 6rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .turn-inner,
   .question-mark {
     transition: none;
-  }
-  .loader {
-    animation: none;
   }
   .scene-hero {
     animation: fade 600ms ease-out;

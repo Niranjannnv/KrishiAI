@@ -631,7 +631,7 @@ export function OtpTwofold({
     >
       <div ref={cardRef} className="tf__card">
         <div className="tf__brand" style={{ height: 'auto', marginBottom: 14 }}>
-          <Logo size={26} />
+          <Logo />
         </div>
 
         <h2 className="tf__title" id={`${uid}-title`}>

@@ -5,9 +5,48 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Snap a photo of any crop leaf, and get the problem, reason, and safe remedies." />
     <meta name="theme-color" content="#0b0909" />
+    <link rel="preload" href="/src/landing/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      #loader {
+        --loaded: 0;
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 1.25rem;
+        /* Not fully solid: behind a solid cover, browsers put off the 3D work and then stop to catch up */
+        background: rgb(11 9 9 / 0.99);
+        color: #fff;
+        font: 600 1.5rem/1 Geist, system-ui, sans-serif;
+        letter-spacing: -0.025em;
+        touch-action: none;
+        transition: opacity 500ms ease-out;
+        /* If the app never starts, do not hide the page for ever */
+        animation: loader-gone 1ms 20s forwards;
+      }
+      #loader[hidden] { display: none; }
+      #loader.done { opacity: 0; pointer-events: none; }
+      #loader svg { width: 6rem; overflow: visible; transform-origin: 50% 100%; animation: loader-sway 1.6s ease-in-out infinite alternate; }
+      #loader path { fill: none; stroke: #b9a7ff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+      #loader .back path { opacity: 0.2; }
+      #loader .grow path { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--loaded)); transition: stroke-dashoffset 400ms ease-out; }
+      @keyframes loader-sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+      @keyframes loader-gone { to { visibility: hidden; } }
+      @media (prefers-reduced-motion: reduce) { #loader svg { animation: none; } }
+    </style>
+    <noscript><style>#loader { display: none; }</style></noscript>
     <title>KrishiAI · Protect your crops with instant AI care</title>
   </head>
   <body>
+    <div id="loader" role="status" aria-label="Loading KrishiAI" data-lenis-prevent>
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <g class="back"><path d="M50 96V46" /><path d="M50 62C26 64 12 50 10 28C34 28 50 40 50 62Z" /><path d="M50 50C52 26 68 12 92 12C90 38 74 52 50 50Z" /></g>
+        <g class="grow"><path pathLength="1" d="M50 96V46" /><path pathLength="1" d="M50 62C26 64 12 50 10 28C34 28 50 40 50 62Z" /><path pathLength="1" d="M50 50C52 26 68 12 92 12C90 38 74 52 50 50Z" /></g>
+      </svg>
+      <span>KrishiAI</span>
+    </div>
     <div id="root">
       <!-- The app replaces this. It shows after 3 seconds if JavaScript does not start. -->
       <div class="no-script">

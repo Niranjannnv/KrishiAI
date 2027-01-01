@@ -1,5 +1,6 @@
 import { CheckCircle2 } from "lucide-react";
-import { useLayoutEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { hideLoader, setLoaded, showLoader } from "../lib/loader.js";
 import { content } from "./content";
 import Crops from "./Crops";
 import Ending, { Questions } from "./Ending";
@@ -7,6 +8,7 @@ import Header, { Arrow, type GoTo } from "./Header";
 import Headline from "./Headline";
 import Languages from "./Languages";
 import LeafScan from "./LeafScan";
+import { openFan } from "./openFan";
 import SpiralScene, { MOVING } from "./SpiralScene";
 import Sketches from "./Sketches";
 import StepCards from "./StepCards";
@@ -20,13 +22,36 @@ export default function Landing({ onSignIn }: { onSignIn: () => void }) {
 
   // Must come before the two hooks below, which look for this class
   useLayoutEffect(() => {
+    showLoader();
     const html = document.documentElement;
     html.classList.toggle("moving", window.matchMedia(MOVING).matches);
     return () => html.classList.remove("moving");
   }, []);
-  useIntro(root);
+  const playIntro = useIntro(root);
   const { drawing, scrollToSteps, scrollTo } = useScrollScene(root);
   useMoreScenes(root);
+
+  // The loading screen stays until the cards and letters can move without a stop, but never longer than 12 seconds
+  const shown = useRef<Promise<void> | null>(null);
+  const show = useCallback(() => {
+    shown.current ??= open();
+    return shown.current;
+
+    async function open() {
+      await Promise.race([document.fonts.ready, new Promise((done) => setTimeout(done, 1500))]);
+      await hideLoader();
+      await playIntro();
+    }
+  }, [playIntro]);
+  // The cards wait as a small closed deck, which is light to draw, and open after the letters
+  const cardsReady = useCallback(async () => {
+    await show();
+    if (document.documentElement.classList.contains("moving")) openFan();
+  }, [show]);
+  useEffect(() => {
+    const limit = setTimeout(show, 12000);
+    return () => clearTimeout(limit);
+  }, [show]);
 
   const goTo: GoTo = (event) => {
     const href = event.currentTarget.getAttribute("href");
@@ -40,7 +65,7 @@ export default function Landing({ onSignIn }: { onSignIn: () => void }) {
       <main>
         <div className="stage">
           <section className="scene-hero">
-            <SpiralScene active={drawing} />
+            <SpiralScene active={drawing} onReady={cardsReady} onProgress={setLoaded} />
             <div className="hero-copy">
               <div className="mx-auto max-w-[100rem] px-5 md:px-10">
                 <Headline />

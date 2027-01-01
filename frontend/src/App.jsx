@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useEffect, useState } from "react";
 import { LogOut, Sparkles, X } from "lucide-react";
 import { apiRequest } from "./api";
+import { Loaded, Loading } from "./components/Loading";
 import Logo from "./components/Logo";
 
 const Landing = lazy(() => import("./landing/Landing"));
@@ -75,19 +76,14 @@ export default function App() {
 
   if (isAdminRoute) {
     return (
-      <Suspense fallback={<div className="min-h-screen bg-paper text-ink flex items-center justify-center text-label">Loading Admin...</div>}>
+      <Suspense fallback={<Loading />}>
         <AdminView onExitAdmin={exitAdminPortal} />
+        <Loaded />
       </Suspense>
     );
   }
 
-  if (token && !user && !error) {
-    return (
-      <div className="min-h-screen bg-paper flex items-center justify-center text-label text-soft">
-        Opening KrishiAI...
-      </div>
-    );
-  }
+  if (token && !user && !error) return <Loading />;
 
   if (!token || !user) {
     return (
@@ -96,11 +92,12 @@ export default function App() {
           <div className="border-b border-danger bg-paper text-danger text-center text-label py-1.5">{error}</div>
         )}
         {signingIn ? (
-          <Suspense fallback={<div className="min-h-screen" />}>
-            <LoginView onLogin={handleLogin} onBack={() => showSignIn(false)} />
+          <Suspense fallback={<Loading />}>
+            <LoginView onLogin={handleLogin} onHome={() => showSignIn(false)} />
+            <Loaded />
           </Suspense>
         ) : (
-          <Suspense fallback={<div className="min-h-screen bg-night" />}>
+          <Suspense fallback={<Loading />}>
             <Landing onSignIn={() => showSignIn(true)} />
           </Suspense>
         )}
@@ -113,7 +110,7 @@ export default function App() {
       <header className="bg-paper border-b border-line sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-4 min-h-16 flex flex-wrap items-center justify-between gap-x-2">
           <div className="flex items-center gap-2">
-            <Logo size={36} />
+            <Logo />
             <span className="text-label px-2.5 py-0.5 rounded-full border border-line text-ink font-medium capitalize">
               {user.role}
             </span>
@@ -150,13 +147,14 @@ export default function App() {
       )}
 
       <main className="py-4">
-        <Suspense fallback={<div className="max-w-3xl mx-auto p-6 text-center text-label text-soft">Loading workspace...</div>}>
+        <Suspense fallback={<Loading />}>
           <FarmerView
             key={user.uid}
             token={token}
             user={user}
             onLangChange={(l) => setUser({ ...user, preferred_lang: l })}
           />
+          <Loaded />
         </Suspense>
       </main>
     </div>

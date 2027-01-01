@@ -11,14 +11,16 @@ import { makeGeometry, makeMaterials, setLight } from "./glass";
 const IDLE_SPEED = 0.012; // loops per second
 const MAX_TILT = MathUtils.degToRad(3);
 
-type Props = { count: number; parallax: boolean; still: boolean; active: boolean; onReady: () => void };
+type Props = { count: number; parallax: boolean; still: boolean; active: boolean; onReady: () => void; onProgress?: (part: number) => void };
 
-function Cards({ textures, count, parallax, still }: { textures: Texture[] } & Omit<Props, "active" | "onReady">) {
+const nextFrame = () => new Promise<number>((done) => requestAnimationFrame(done));
+
+function Cards({ textures, count, parallax, still, onReady, onProgress }: { textures: Texture[] } & Omit<Props, "active">) {
   const fan = useRef<Group>(null);
   const cards = useRef<(Group | null)[]>([]);
   const travel = useRef(0);
   const pointer = useRef({ x: 0, y: 0 });
-  const { viewport, size } = useThree();
+  const { viewport, size, gl, scene, camera } = useThree();
 
   const geometry = useMemo(makeGeometry, []);
   const materials = useMemo(
@@ -30,6 +32,37 @@ function Cards({ textures, count, parallax, still }: { textures: Texture[] } & O
     () => () => materials.forEach((m) => Object.values(m).forEach((part) => part.dispose())),
     [materials]
   );
+
+  // Do the heavy work now, while nobody sees it: send the pictures to the graphics card, build the glass, and draw the
+  // open fan until the frames are steady. Without this, the first real drawing stops the page for a moment.
+  useEffect(() => {
+    let gone = false;
+    (async () => {
+      for (let i = 0; i < textures.length && !gone; i++) {
+        gl.initTexture(textures[i]);
+        onProgress?.(0.6 + (0.3 * (i + 1)) / textures.length);
+        await nextFrame();
+      }
+      if (gone) return;
+      await gl.compileAsync(scene, camera).catch(() => null);
+      motion.spread = 1;
+      const limit = performance.now() + 2500;
+      let last = await nextFrame();
+      for (let steady = 0; steady < 8 && last < limit && !gone; ) {
+        const now = await nextFrame();
+        steady = now - last < 40 ? steady + 1 : 0;
+        last = now;
+      }
+      if (gone) return;
+      if (!still) {
+        motion.spread = 0;
+        await nextFrame();
+        await nextFrame();
+      }
+      onReady();
+    })();
+    return () => void (gone = true);
+  }, [textures]);
 
   useEffect(() => {
     if (!parallax) return;
@@ -82,23 +115,28 @@ function Cards({ textures, count, parallax, still }: { textures: Texture[] } & O
   );
 }
 
-export default function Spiral({ count, parallax, still, active, onReady }: Props) {
+export default function Spiral({ count, parallax, still, active, onReady, onProgress }: Props) {
   const [textures, setTextures] = useState<Texture[] | null>(null);
-  const [sharpness, setSharpness] = useState(1.75);
+  const [sharpness, setSharpness] = useState(count < 24 ? 1.5 : 1.75); // Phones draw fewer pixels
+  const [watch, setWatch] = useState(false);
 
   useEffect(() => {
     let gone = false;
     let made: Texture[] = [];
+    let done = 0;
     const font = "Geist, sans-serif";
     document.fonts
       .load(`500 34px ${font}`)
       .catch(() => null)
-      .then(() => Promise.all(content.cards.slice(0, count).map((title, i) => makeCardTexture(i, title, font))))
+      .then(() => Promise.all(content.cards.slice(0, count).map(async (title, i) => {
+          const texture = await makeCardTexture(i, title, font);
+          onProgress?.((0.6 * ++done) / count);
+          return texture;
+        })))
       .then((all) => {
         made = all;
         if (gone) return made.forEach((t) => t.dispose());
         setTextures(all);
-        requestAnimationFrame(() => requestAnimationFrame(onReady));
       });
     return () => {
       gone = true;
@@ -114,8 +152,8 @@ export default function Spiral({ count, parallax, still, active, onReady }: Prop
       camera={{ fov: 35, position: [0, 0, 10], near: 0.1, far: 40 }}
       gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
     >
-      {/* On a slow computer, draw fewer pixels instead of fewer frames */}
-      {textures && !still && (
+      {/* On a slow computer, draw fewer pixels instead of fewer frames. Not during the intro: a change makes a short stop. */}
+      {watch && !still && (
         <PerformanceMonitor onDecline={() => setSharpness((now) => Math.max(1, now - 0.375))} flipflops={3} />
       )}
       <Environment frames={1} resolution={128}>
@@ -125,7 +163,19 @@ export default function Spiral({ count, parallax, still, active, onReady }: Prop
         <Lightformer form="circle" intensity={1.5} position={[0, 0, 10]} scale={6} color="#f4f0ff" />
       </Environment>
       <ambientLight intensity={1.6} />
-      {textures && <Cards textures={textures} count={count} parallax={parallax} still={still} />}
+      {textures && (
+        <Cards
+          textures={textures}
+          count={count}
+          parallax={parallax}
+          still={still}
+          onProgress={onProgress}
+          onReady={() => {
+            onReady();
+            setTimeout(() => setWatch(true), 5000);
+          }}
+        />
+      )}
     </Canvas>
   );
 }
