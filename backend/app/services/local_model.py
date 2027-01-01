@@ -1,6 +1,5 @@
-"""Local trained PyTorch photo model wrapper with demo heuristic fallback."""
+"""Local trained PyTorch photo model wrapper. With no trained model it gives no opinion."""
 
-import hashlib
 import io
 from pathlib import Path
 from PIL import Image
@@ -56,18 +55,4 @@ def predict_local_model(image_bytes: bytes, crop: str) -> tuple[str, float]:
         except Exception:
             pass
 
-    # Deterministic color/texture heuristic fallback for local demo without trained weights
-    with Image.open(io.BytesIO(image_bytes)) as img:
-        arr = np.asarray(img.convert("RGB").resize((64, 64)), dtype=np.float32)
-        green_ratio = float(np.mean(arr[:, :, 1]) / (np.mean(arr) + 1e-5))
-        brown_ratio = float(np.mean(arr[:, :, 0]) / (np.mean(arr[:, :, 1]) + 1e-5))
-
-    non_healthy = [d for d in diseases if d != "Healthy"]
-    if green_ratio > 1.15 and brown_ratio < 0.95:
-        return "Healthy", 0.86
-
-    # Pick a deterministic disease for the crop based on image characteristics
-    digest = hashlib.sha256(image_bytes[:512]).digest()
-    chosen = non_healthy[digest[0] % len(non_healthy)] if non_healthy else "Healthy"
-    conf = 0.78 + (digest[1] % 18) / 100.0  # 0.78 .. 0.95
-    return chosen, round(conf, 3)
+    return "not sure", 0.0

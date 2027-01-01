@@ -210,7 +210,11 @@ export default function FarmerView({ token, user, onLangChange }) {
         <>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0" />
+              {item.status === "pending_officer" ? (
+                <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0" />
+              ) : (
+                <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0" />
+              )}
               <h3 className="text-base font-bold text-stone-900">
                 {lang === "ml" ? "പ്രശ്നം: " : "Problem: "}
                 {item.problem}
@@ -257,6 +261,18 @@ export default function FarmerView({ token, user, onLangChange }) {
                 ))}
               </ul>
             </div>
+          )}
+
+          {item.treatment?.message && (
+            <p
+              className={`p-3.5 rounded-xl border text-sm ${
+                item.status === "pending_officer"
+                  ? "bg-amber-50 border-amber-200 text-amber-900"
+                  : "bg-stone-50 border-stone-200 text-stone-800"
+              }`}
+            >
+              {item.treatment.message}
+            </p>
           )}
 
           {item.treatment?.type === "approved_medicine" && (

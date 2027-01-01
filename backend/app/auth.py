@@ -2,6 +2,7 @@
 
 import hashlib
 import hmac
+import logging
 import secrets
 import time
 import uuid
@@ -27,7 +28,7 @@ def multi_hash_password(password: str, salt_hex: str | None = None) -> str:
     Format: v1$<salt_hex>$<digest_hex>
     """
     salt = bytes.fromhex(salt_hex) if salt_hex else secrets.token_bytes(32)
-    pepper = settings.admin_secret_pepper.encode("utf-8")
+    pepper = settings.signing_key
     pw_bytes = password.encode("utf-8")
 
     stage1 = hashlib.scrypt(pw_bytes, salt=salt, n=16384, r=8, p=1, dklen=64)
@@ -48,52 +49,51 @@ def verify_multi_hash_password(password: str, stored_hash: str) -> bool:
         return False
 
 
+def admin_hash_key() -> str:
+    """Name of the stored hash. It changes with the signing key, so a new key starts from the new password."""
+    return f"admin_password_hash_{hashlib.sha256(settings.signing_key).hexdigest()[:12]}"
+
+
 def get_or_init_admin_hash() -> str:
     """Load the stored multi-hashed admin password from DB, or initialize it on first run."""
     with get_db() as conn:
-        row = conn.execute("SELECT value FROM app_settings WHERE key = 'admin_password_hash'").fetchone()
+        row = conn.execute("SELECT value FROM app_settings WHERE key = ?", (admin_hash_key(),)).fetchone()
         if row:
             return row["value"]
-        hashed = multi_hash_password(settings.admin_initial_password)
+        hashed = multi_hash_password(settings.first_admin_password)
         conn.execute(
-            "INSERT OR REPLACE INTO app_settings (key, value) VALUES ('admin_password_hash', ?)",
-            (hashed,),
+            "INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)",
+            (admin_hash_key(), hashed),
         )
         return hashed
 
 
+def _sign(payload: str) -> str:
+    return hmac.new(settings.signing_key, payload.encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+def _create_token(kind: str, uid: str, seconds: int) -> str:
+    payload = f"{kind}.{uid}.{int(time.time()) + seconds}.{secrets.token_hex(16)}"
+    return f"{payload}.{_sign(payload)}"
+
+
+def create_session_token(uid: str) -> str:
+    """Issue a signed login for a user, valid for 30 days."""
+    return _create_token("usr", uid, 30 * 24 * 3600)
+
+
 def create_admin_session_token() -> str:
-    """Issue a signed HMAC-SHA256 admin session token valid for 12 hours."""
-    exp = int(time.time()) + 12 * 3600
-    nonce = secrets.token_hex(16)
-    payload = f"demo-admin.{exp}.{nonce}"
-    sig = hmac.new(
-        settings.admin_secret_pepper.encode("utf-8"),
-        payload.encode("utf-8"),
-        hashlib.sha256,
-    ).hexdigest()
-    return f"adm.{payload}.{sig}"
+    """Issue a signed admin login, valid for 12 hours."""
+    return _create_token("adm", "demo-admin", 12 * 3600)
 
 
-def verify_admin_session_token(token: str) -> str | None:
-    """Verify signed admin session token and return 'demo-admin' if valid."""
-    try:
-        prefix, uid, exp_str, nonce, sig = token.split(".", 4)
-        if prefix != "adm" or uid != "demo-admin":
-            return None
-        if int(exp_str) < int(time.time()):
-            return None
-        payload = f"{uid}.{exp_str}.{nonce}"
-        expected = hmac.new(
-            settings.admin_secret_pepper.encode("utf-8"),
-            payload.encode("utf-8"),
-            hashlib.sha256,
-        ).hexdigest()
-        if hmac.compare_digest(sig, expected):
-            return uid
-    except Exception:
+def verify_session_token(token: str) -> str | None:
+    """Return the user ID from a signed user or admin login, or None."""
+    payload, _, sig = token.rpartition(".")
+    if not hmac.compare_digest(sig.encode(), _sign(payload).encode()):
         return None
-    return None
+    _, uid, expires_at, _ = payload.split(".")
+    return uid if int(expires_at) > time.time() else None
 
 
 def check_admin_rate_limit() -> None:
@@ -113,7 +113,6 @@ def record_admin_failure() -> None:
 
 # Optional Firebase Admin SDK initialization
 _firebase_app = None
-_firebase_init_error = ""
 if settings.firebase_credentials_json or settings.firebase_credentials_path:
     try:
         import json
@@ -134,7 +133,7 @@ if settings.firebase_credentials_json or settings.firebase_credentials_path:
             _firebase_app = firebase_admin.initialize_app(cred)
     except Exception as exc:
         _firebase_app = None
-        _firebase_init_error = str(exc)
+        logging.getLogger(__name__).error("Firebase setup failed: %s", type(exc).__name__)
 
 
 def check_otp_rate_limit(phone: str) -> None:
@@ -145,15 +144,19 @@ def check_otp_rate_limit(phone: str) -> None:
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Only valid Indian mobile numbers (+91XXXXXXXXXX) are supported.",
         )
+    _count_otp_request(cleaned)
+
+
+def _count_otp_request(key: str) -> None:
     now = time.time()
-    window = [t for t in _otp_requests[cleaned] if now - t < 3600]
-    _otp_requests[cleaned] = window
+    window = [t for t in _otp_requests[key] if now - t < 3600]
+    _otp_requests[key] = window
     if len(window) >= settings.otp_rate_limit_per_hour:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail="Too many OTP requests. Please wait an hour before trying again.",
         )
-    _otp_requests[cleaned].append(now)
+    _otp_requests[key].append(now)
 
 
 def issue_dev_otp(phone: str) -> tuple[str, bool]:
@@ -208,7 +211,17 @@ def issue_dev_otp(phone: str) -> tuple[str, bool]:
             raise HTTPException(status_code=502, detail="Failed to send SMS via Fast2SMS.")
         return code, True
 
+    _refuse_unsent_code(cleaned)
     return code, False
+
+
+def _refuse_unsent_code(key: str) -> None:
+    """A code that was not delivered is useless, and must never be shown, outside demo mode."""
+    if not settings.demo_mode:
+        _otp_codes.pop(key, None)
+        raise HTTPException(
+            status_code=503, detail="We could not send your code. Please try Google sign-in or try again later."
+        )
 
 
 def verify_dev_otp(phone: str, code: str) -> dict:
@@ -251,6 +264,7 @@ def issue_email_otp(email: str) -> tuple[str, bool]:
     cleaned = email.strip().lower()
     if "@" not in cleaned or "." not in cleaned:
         raise HTTPException(status_code=400, detail="Please enter a valid email address.")
+    _count_otp_request(f"email:{cleaned}")
 
     code = f"{secrets.randbelow(900000) + 100000}"
     _otp_codes[f"email:{cleaned}"] = {
@@ -259,6 +273,8 @@ def issue_email_otp(email: str) -> tuple[str, bool]:
         "attempts": 0,
     }
     sent = send_otp_email(cleaned, code)
+    if not sent:
+        _refuse_unsent_code(f"email:{cleaned}")
     return code, sent
 
 
@@ -298,46 +314,28 @@ def verify_email_otp(email: str, code: str) -> tuple[dict, bool]:
 
 
 def get_current_user(authorization: str | None = Header(default=None)) -> dict:
-    """Verify Firebase ID token or local demo bearer token and look up user role."""
+    """Accept a signed login from this server, or a demo login in demo mode, and look up the user."""
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Missing authentication token.")
 
     token = authorization.removeprefix("Bearer ").strip()
-    uid: str | None = None
-
-    # 0. Signed Admin session token (from multi-hashed password login)
-    if token.startswith("adm."):
-        admin_uid = verify_admin_session_token(token)
-        if not admin_uid:
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired admin session.")
-        uid = admin_uid
-    # 1. Local dev fallback tokens (e.g. "demo-farmer", "demo-officer", "demo-admin", "phone-...", "email-...")
-    elif settings.local_fallback and (token.startswith("demo-") or token.startswith("phone-") or token.startswith("email-")):
+    if settings.demo_mode and token in ("demo-farmer", "demo-officer", "demo-admin"):
         uid = token
-    elif _firebase_app is not None:
-        try:
-            from firebase_admin import auth as fb_auth
-
-            decoded = fb_auth.verify_id_token(token, clock_skew_seconds=60)
-            uid = decoded["uid"]
-            # Enforce plan rule: officers and admins must use Google login, not phone-only OTP
-            provider = decoded.get("firebase", {}).get("sign_in_provider")
-        except Exception as exc:
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=f"Invalid Firebase token: {exc}")
     else:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication provider not configured.")
+        uid = verify_session_token(token)
+    if not uid:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Please sign in again.")
 
     with get_db() as conn:
         row = conn.execute("SELECT * FROM users WHERE uid = ?", (uid,)).fetchone()
         if not row:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="User account not registered.")
         user = dict(row)
-        if not settings.local_fallback and _firebase_app is not None:
-            if user["role"] in ("officer", "admin") and provider == "phone":
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail="Officers and admins must sign in with Google, not phone-only OTP.",
-                )
+        if user["role"] in ("officer", "admin") and uid.startswith("phone-"):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Officers and admins cannot sign in with a phone number.",
+            )
         return user
 
 

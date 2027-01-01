@@ -81,7 +81,11 @@ export default function LoginView({ onLogin }) {
   async function handleGoogleAuth() {
     setError("");
     if (!isFirebaseConfigured) {
-      onLogin("demo-farmer", "Welcome to KrishiAI Kerala! Your farmer account is ready.");
+      if (import.meta.env.DEV) {
+        onLogin("demo-farmer", "Practice login: you are using the sample farmer account.");
+      } else {
+        setError("Google sign-in is not available right now. Please use a code instead.");
+      }
       return;
     }
     setLoading(true);

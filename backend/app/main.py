@@ -39,6 +39,7 @@ app.include_router(checks.router)
 app.include_router(officer.router)
 app.include_router(admin.router)
 
+settings.require_private_secrets()
 init_db()
 Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=settings.upload_dir), name="uploads")
@@ -46,11 +47,10 @@ app.mount("/uploads", StaticFiles(directory=settings.upload_dir), name="uploads"
 
 @app.get("/api/health")
 def health():
-    from app.auth import _firebase_app, _firebase_init_error
+    from app.auth import _firebase_app
 
     return {
         "status": "ok",
-        "local_fallback": settings.local_fallback,
+        "demo_mode": settings.demo_mode,
         "firebase_configured": _firebase_app is not None,
-        "firebase_error": _firebase_init_error or None,
     }

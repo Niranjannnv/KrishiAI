@@ -4,9 +4,10 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from app.auth import require_role
-from app.db import CROP_DISEASES, get_db
+from app.db import crop_key, get_db, officer_choices
 from app.services.medicine_service import get_approved_medicine_for_diagnosis
 from app.services.rag_service import answer_officer_question
+from app.services.storage_service import photo_url
 
 router = APIRouter(prefix="/api/officer", tags=["officer"])
 
@@ -40,6 +41,8 @@ def get_doubtful_queue(user: dict = Depends(require_role("officer", "admin"))):
         d = dict(r)
         if not d.get("farmer_requests_call"):
             d["farmer_phone"] = None
+        d["choices"] = officer_choices(d["crop"], d["gemini_pred"])
+        d["image_url"] = photo_url(d["image_path"])
         items.append(d)
     return items
 
@@ -55,11 +58,11 @@ def resolve_doubtful_case(
         if not row:
             raise HTTPException(status_code=404, detail="Check not found.")
         check = dict(row)
-        allowed = CROP_DISEASES.get(check["crop"], [])
+        allowed = officer_choices(check["crop"], check["gemini_pred"])
         if payload.final_diagnosis not in allowed:
             raise HTTPException(status_code=400, detail=f"Diagnosis must be one of {allowed}.")
 
-        med = get_approved_medicine_for_diagnosis(check["crop"], payload.final_diagnosis)
+        med = get_approved_medicine_for_diagnosis(crop_key(check["crop"]), payload.final_diagnosis)
         conn.execute(
             """
             UPDATE photo_checks
@@ -68,6 +71,9 @@ def resolve_doubtful_case(
             """,
             (payload.final_diagnosis, user["uid"], payload.officer_notes, med["id"] if med else None, check_id),
         )
+        if payload.final_diagnosis != check["gemini_pred"]:
+            # The saved reason and remedies were written for a different problem
+            conn.execute("UPDATE photo_checks SET reason = '', remedies_json = '[]' WHERE id = ?", (check_id,))
     return {"resolved": True, "check_id": check_id, "final_diagnosis": payload.final_diagnosis, "medicine": med}
 
 

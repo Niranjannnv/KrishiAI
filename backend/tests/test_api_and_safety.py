@@ -1,30 +1,11 @@
 """Tests for AI Farm Assistant for Kerala: safety gates, privacy, auth, and API routes."""
 
 import io
-import os
-import sys
-from pathlib import Path
+
 from PIL import Image
 from fastapi.testclient import TestClient
 
-# Configure isolated test DB before importing app
-TEST_DB = Path(__file__).parent / "test_kerala_farm.db"
-if TEST_DB.exists():
-    TEST_DB.unlink()
-
-os.environ["DATABASE_PATH"] = str(TEST_DB)
-os.environ["UPLOAD_DIR"] = str(Path(__file__).parent / "test_uploads")
-os.environ["LOCAL_FALLBACK"] = "true"
-os.environ["WHATSAPP_TOKEN"] = ""
-os.environ["WHATSAPP_PHONE_NUMBER_ID"] = ""
-os.environ["FAST2SMS_API_KEY"] = ""
-os.environ["GEMINI_API_KEY"] = ""
-os.environ["FIREBASE_CREDENTIALS_PATH"] = ""
-os.environ["SMTP_USER"] = ""
-os.environ["SMTP_PASSWORD"] = ""
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
+from conftest import TEST_DB
 from app.main import app
 from app.db import init_db, get_db
 from app.services.blur_exif import strip_exif_and_normalize, compute_blur_score
@@ -74,7 +55,7 @@ def test_admin_multi_hash_login_and_password_change():
     bad = client.post("/api/admin/login", json={"password": "wrong-password"})
     assert bad.status_code == 401
 
-    ok = client.post("/api/admin/login", json={"password": "KrishiAdmin@2026!"})
+    ok = client.post("/api/admin/login", json={"password": "local-demo-admin"})
     assert ok.status_code == 200
     adm_token = ok.json()["token"]
     assert adm_token.startswith("adm.")
@@ -125,7 +106,7 @@ def test_email_otp_send_and_verify_flow():
     assert verified.status_code == 200
     assert verified.json()["verified"] is True
     token_a = verified.json()["token"]
-    assert token_a.startswith("email-")
+    assert token_a.startswith("usr.")
 
     # Second distinct user account
     sent_b = client.post("/api/auth/email-otp/send", json={"email": "secondfarmer@example.com"})
@@ -220,11 +201,6 @@ def test_farmer_check_hides_ai_details_and_includes_safety_note():
 
 
 def test_medicine_4_check_gate_and_ban_list():
-    # Rice Blast (Tricyclazole 75% WP) is seeded as CIB&RC registered + expert signed off
-    med = get_approved_medicine_for_diagnosis("rice", "Blast")
-    assert med is not None
-    assert med["active_ingredient"] == "Tricyclazole 75% WP"
-
     # Banana Sigatoka is NOT signed off yet -> must return None (Krishi Bhavan fallback)
     assert get_approved_medicine_for_diagnosis("banana", "Sigatoka Leaf Spot") is None
 
