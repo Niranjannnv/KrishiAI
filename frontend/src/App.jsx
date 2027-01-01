@@ -3,7 +3,8 @@ import { LogOut, Sparkles, X } from "lucide-react";
 import { apiRequest } from "./api";
 import { Loaded, Loading } from "./components/Loading";
 import Logo from "./components/Logo";
-import { pixelWipe } from "./landing/pixelWipe";
+import { openPage } from "./lib/openPage";
+import { SmoothScroll } from "./lib/smoothScroll";
 
 const Landing = lazy(() => import("./landing/Landing"));
 const loadLogin = () => import("./components/LoginView");
@@ -56,8 +57,7 @@ export default function App() {
 
   function showSignIn(open, event) {
     const ready = open ? loadLogin().catch(() => {}) : null; // The page's own loading shows any error
-    pixelWipe(event?.currentTarget ?? null, async () => {
-      await ready;
+    openPage(event?.currentTarget, ready, () => {
       window.scrollTo(0, 0);
       setSigningIn(open);
     });
@@ -91,6 +91,7 @@ export default function App() {
     return (
       <Suspense fallback={<Loading />}>
         <AdminView onExitAdmin={exitAdminPortal} />
+        <SmoothScroll />
         <Loaded />
       </Suspense>
     );
@@ -120,6 +121,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-paper">
+      <SmoothScroll />
       <header className="bg-paper border-b border-line sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-4 min-h-16 flex flex-wrap items-center justify-between gap-x-2">
           <div className="flex items-center gap-2">

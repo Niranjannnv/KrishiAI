@@ -1,8 +1,9 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
+import type Lenis from "lenis";
 import { useRef, useState, type RefObject } from "react";
+import { makeSmoothScroll } from "../lib/smoothScroll.js";
 import { motion } from "./motion";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -26,7 +27,7 @@ export function useScrollScene(root: RefObject<HTMLElement | null>) {
     () => {
       if (!document.documentElement.classList.contains("moving")) return;
 
-      const smooth = new Lenis();
+      const smooth = makeSmoothScroll({});
       const tick = (seconds: number) => smooth.raf(seconds * 1000);
       smooth.on("scroll", ScrollTrigger.update);
       gsap.ticker.add(tick);

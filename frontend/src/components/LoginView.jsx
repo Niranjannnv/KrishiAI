@@ -5,7 +5,7 @@ import { apiRequest } from "../api";
 import { isFirebaseConfigured, signInWithGooglePopup } from "../firebase";
 import { OtpTwofold } from "../otp-twofold/OtpTwofold";
 import { useAction } from "../lib/useAction";
-import DotScene from "../landing/DotScene";
+import FieldScene from "../landing/FieldScene";
 import Logo from "./Logo";
 import { StateButton } from "./StateButton";
 
@@ -169,15 +169,14 @@ export default function LoginView({ onLogin, onHome }) {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-paper text-ink flex flex-col">
-      <nav className="relative max-w-[100rem] w-full mx-auto px-4 sm:px-6 lg:px-10 py-3 lg:py-5">
+      <FieldScene />
+      <nav className="relative max-w-[100rem] w-full mx-auto px-4 sm:px-6 lg:px-10 py-5">
         <button type="button" onClick={onHome} aria-label="KrishiAI, home" className="min-h-11 cursor-pointer">
           <Logo />
         </button>
       </nav>
 
-      <DotScene />
-
-      <main className="relative flex-1 flex items-start lg:items-center w-full max-w-[100rem] mx-auto p-4 pb-8 lg:pb-12 lg:px-10">
+      <main className="relative flex-1 flex items-center w-full max-w-[100rem] mx-auto p-4 pb-12 lg:px-10">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -210,14 +209,14 @@ export default function LoginView({ onLogin, onHome }) {
                   setDevOtpHint("");
                   setError("");
                 }}
-                className="link"
+                className="rounded-full bg-night/75 px-4 link"
               >
                 <ArrowLeft className="arrow arrow-back" />
                 Change email / mobile number
               </button>
             </div>
           ) : (
-            <div className="w-full max-w-[400px] surface rounded-2xl p-7 sm:p-8 space-y-5">
+            <div className="w-full max-w-[400px] glass-card rounded-2xl p-7 sm:p-8 space-y-5">
               {needsProfile ? (
                 <form onSubmit={submit(runProfile)} className="space-y-4">
                   <div className="space-y-1 text-center">
