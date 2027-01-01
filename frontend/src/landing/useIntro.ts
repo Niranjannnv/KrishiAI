@@ -1,16 +1,9 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import type { RefObject } from "react";
-import { motion } from "./motion";
 
 const LETTER_GAP = 0.035;
 const LETTER_TIME = 0.35;
-
-/** The cards open from a deck into the fan. Runs once the pictures are ready. */
-export function openFan() {
-  gsap.fromTo(motion, { spread: 0 }, { spread: 1, duration: 2, ease: "expo.out" });
-  gsap.fromTo(motion, { speed: 28 }, { speed: 1, duration: 2.4, ease: "expo.out" });
-}
 
 /** Pixel letters come in one by one, each finished line turns into the white sans, then the rest fades in. */
 export function useIntro(root: RefObject<HTMLElement | null>) {
