@@ -175,7 +175,7 @@ export default function AdminView({ onExitAdmin }) {
       });
       setCurrentPw("");
       setNewPw("");
-      setPwStatus("Admin password updated with multi-stage scrypt + 600k PBKDF2-SHA512 + HMAC-SHA512.");
+      setPwStatus("Your password is changed. Use the new one next time.");
     } catch (err) {
       setPwStatus(`Error: ${err.message}`);
       return false;
@@ -211,7 +211,7 @@ export default function AdminView({ onExitAdmin }) {
               <div>
                 <h1 className="text-body font-semibold">Admin page</h1>
                 <p className="text-label" style={{ color: "var(--ga-ink2)" }}>
-                  Multi-hashed protected console
+                  For the KrishiAI admin only
                 </p>
               </div>
             </div>
@@ -224,11 +224,6 @@ export default function AdminView({ onExitAdmin }) {
               <ArrowLeft className="w-3.5 h-3.5" />
               Home
             </button>
-          </div>
-
-          <div className="p-3 rounded-2xl ga-well-box text-label" style={{ color: "var(--ga-ink2)" }}>
-            Protected by <strong>scrypt (N=16384)</strong> + <strong>PBKDF2-HMAC-SHA512 (600,000 rounds)</strong> +{" "}
-            <strong>HMAC-SHA512</strong> pepper &amp; brute-force lockout.
           </div>
 
           {loginError && (
@@ -254,11 +249,11 @@ export default function AdminView({ onExitAdmin }) {
             <StateButton
               type="submit"
               state={unlockState}
-              busyText="Verifying multi-hash..."
+              busyText="Checking..."
               className="w-full h-11 rounded-2xl font-semibold text-label text-(--ga-on-accent) cursor-pointer transition disabled:opacity-50"
               style={{ background: "var(--ga-accent)" }}
             >
-              Unlock Admin Dashboard
+              Sign in
             </StateButton>
           </form>
         </motion.div>
@@ -374,7 +369,7 @@ export default function AdminView({ onExitAdmin }) {
                 Admin page: {navItems.find((n) => n.id === tab)?.label}
               </h1>
               <p className="text-label" style={{ color: "var(--ga-ink2)" }}>
-                Kerala Farm Assistant · Live Telemetry &amp; Safety Controls
+                See how KrishiAI is used, and manage medicines and users
               </p>
             </div>
             <button
@@ -736,12 +731,10 @@ export default function AdminView({ onExitAdmin }) {
             <div className="ga-glass-card rounded-[22px] p-6 space-y-4 max-w-lg">
               <h2 className="text-body font-semibold flex items-center gap-2">
                 <KeyRound className="w-4 h-4" style={{ color: "var(--ga-accent)" }} />
-                Admin Multi-Hash Password Security
+                Change your password
               </h2>
               <p className="text-label" style={{ color: "var(--ga-ink2)" }}>
-                Passwords are protected using a 3-stage cryptographic pipeline:{" "}
-                <strong>scrypt (N=16384)</strong> → <strong>PBKDF2-HMAC-SHA512 (600,000 iterations)</strong> →{" "}
-                <strong>HMAC-SHA512</strong> with server pepper.
+                Choose a long password that you do not use anywhere else, and keep it in a safe place.
               </p>
 
               {pwStatus && (
@@ -751,7 +744,7 @@ export default function AdminView({ onExitAdmin }) {
               <form onSubmit={submit(runPassword)} className="space-y-3">
                 <div>
                   <label className="block text-label mb-1" style={{ color: "var(--ga-ink2)" }}>
-                    Current Admin Password
+                    Current password
                   </label>
                   <input
                     type="password"
@@ -763,7 +756,7 @@ export default function AdminView({ onExitAdmin }) {
                 </div>
                 <div>
                   <label className="block text-label mb-1" style={{ color: "var(--ga-ink2)" }}>
-                    New Admin Password (min 10 characters)
+                    New password (at least 10 characters)
                   </label>
                   <input
                     type="password"
@@ -780,7 +773,7 @@ export default function AdminView({ onExitAdmin }) {
                   className="px-5 py-2.5 rounded-xl text-label font-semibold text-(--ga-on-accent) cursor-pointer"
                   style={{ background: "var(--ga-accent)" }}
                 >
-                  Update Multi-Hashed Password
+                  Change password
                 </StateButton>
               </form>
             </div>
