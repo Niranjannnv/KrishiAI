@@ -15,7 +15,7 @@ export async function openPage(button, ready, change) {
   const far = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
   root.style.setProperty("--open-x", `${x}px`);
   root.style.setProperty("--open-y", `${y}px`);
-  root.style.setProperty("--open-size", `${Math.ceil(far * 1.3)}px`);
+  root.style.setProperty("--open-size", `${Math.ceil(far) + 24}px`);
   root.classList.add("opening-page");
   const transition = document.startViewTransition(async () => {
     flushSync(change);
