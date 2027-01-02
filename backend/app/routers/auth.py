@@ -159,7 +159,8 @@ def complete_profile(payload: ProfileCompleteRequest, user: dict = Depends(get_c
             (name_clean, email_clean, payload.age, user["uid"]),
         )
 
-    welcome = send_welcome_email(email_clean, name_clean)
+    first_time = not user["profile_completed"]
+    welcome = send_welcome_email(email_clean, name_clean) if first_time else {"email_sent": False, "welcome_message": ""}
     return {
         "completed": True,
         "welcome_message": welcome["welcome_message"],

@@ -13,9 +13,8 @@ logger = logging.getLogger(__name__)
 def build_welcome_message(name: str) -> str:
     display = name.strip() or "Farmer"
     return (
-        f"Welcome to KrishiAI · Kerala Farm Assistant, {display}! "
-        "Your account is ready. You can now scan crop leaves, get instant reasons and remedies, "
-        "check 30-day weather precautions, and download PDF/PNG crop health reports."
+        f"Welcome to KrishiAI, {display}! "
+        "Your account is ready. Take a photo of one sick leaf, and the AI tells you what to do."
     )
 
 
@@ -102,8 +101,8 @@ def _build_welcome_html(name: str) -> str:
     """
     return _wrap_email(
         preview="Your account is ready. Take a photo of one sick leaf to start.",
-        headline=f"Welcome, {safe_name}",
-        subline="Your KrishiAI account is ready.",
+        headline=f"Welcome to KrishiAI, {safe_name}",
+        subline="Your account is ready.",
         body_html=body,
         footer="Always check a medicine with your local Krishi Bhavan before buying or spraying.",
     )
@@ -181,7 +180,7 @@ def send_welcome_email(to_email: str | None, name: str) -> dict:
 
     sent = _send_email_payload(
         to_email=to_email,
-        subject="Welcome to KrishiAI · Kerala Farm Assistant",
+        subject="Welcome to KrishiAI",
         text_body=(
             f"{message_text}\n\n"
             "Safety note: Always verify chemical prescriptions with your local Krishi Bhavan before buying or spraying.\n"
