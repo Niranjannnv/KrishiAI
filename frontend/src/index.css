@@ -453,15 +453,10 @@ input[type='number'] {
 }
 
 /* --- opening a page from a button (lib/openPage.js) ------------------------- */
-/* The new page grows in a circle. The old page opens a little wider, and light shines through the gap. */
 @property --open-now {
   syntax: "<length>";
-  inherits: true;
+  inherits: false;
   initial-value: 0px;
-}
-.opening-page {
-  --open-time: 1600ms;
-  --open-ease: cubic-bezier(0.4, 0.1, 0.5, 0.95);
 }
 .opening-page::view-transition-group(root) {
   animation: none;
@@ -475,34 +470,29 @@ input[type='number'] {
   animation: none;
 }
 .opening-page::view-transition {
-  background: var(--color-lavender);
-  animation: page-opens var(--open-time) var(--open-ease) both;
+  background: var(--color-night);
 }
 .opening-page::view-transition-old(root) {
-  mask-image: radial-gradient(
-    circle at var(--open-x) var(--open-y),
-    transparent var(--open-now),
-    #000 calc(var(--open-now) + 70px)
-  );
   transform-origin: var(--open-x) var(--open-y);
-  animation: page-sinks var(--open-time) var(--open-ease) both;
+  animation: page-sinks 850ms cubic-bezier(0.6, 0, 0.3, 1) both;
 }
 .opening-page::view-transition-new(root) {
   mask-image: radial-gradient(
     circle at var(--open-x) var(--open-y),
-    #000 calc(var(--open-now) - 24px),
+    #000 calc(var(--open-now) * 0.78),
     transparent var(--open-now)
   );
+  animation: page-opens 850ms cubic-bezier(0.6, 0, 0.3, 1) both;
 }
 @keyframes page-sinks {
   to {
     transform: scale(1.12);
-    filter: brightness(0.5);
+    filter: brightness(0.35) blur(6px);
   }
 }
 @keyframes page-opens {
   from {
-    --open-now: -70px;
+    --open-now: 0px;
   }
   to {
     --open-now: var(--open-size);
