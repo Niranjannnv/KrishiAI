@@ -32,7 +32,7 @@ class AdminPasswordChange(BaseModel):
 
 @router.post("/login")
 def admin_login(payload: AdminLoginRequest):
-    """Authenticate Admin using multi-stage scrypt + 600k PBKDF2-SHA512 + HMAC-SHA512 verification."""
+    """Sign in to the admin page."""
     check_admin_rate_limit()
     stored_hash = get_or_init_admin_hash()
     if not verify_multi_hash_password(payload.password, stored_hash):
@@ -41,7 +41,6 @@ def admin_login(payload: AdminLoginRequest):
     token = create_admin_session_token()
     return {
         "token": token,
-        "hash_algorithm": "scrypt(N=16384) + PBKDF2-HMAC-SHA512(600,000) + HMAC-SHA512",
         "user": {"uid": "demo-admin", "display_name": "Niranjan (Admin)", "role": "admin"},
     }
 
@@ -59,7 +58,7 @@ def change_admin_password(payload: AdminPasswordChange, user: dict = Depends(req
             "INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)",
             (admin_hash_key(), new_hash),
         )
-    return {"updated": True, "hash_algorithm": "scrypt(N=16384) + PBKDF2-HMAC-SHA512(600,000) + HMAC-SHA512"}
+    return {"updated": True}
 
 
 class MedicineCreate(BaseModel):

@@ -349,3 +349,11 @@ def test_weather_failure_is_never_called_clear(monkeypatch, lang, text):
     assert text in got["advice"]
     assert got["monthly_summary"] == ""
     assert weather_service.build_crop_weather_precautions("Rice", got, lang=lang) == ""
+
+
+def test_the_public_api_does_not_say_how_passwords_are_protected():
+    login = client.post("/api/admin/login", json={"password": "local-demo-admin"})
+    assert login.status_code == 200
+    public = (login.text + client.get("/openapi.json").text).lower()
+    for word in ("scrypt", "pbkdf2", "sha512", "hash_algorithm", "pepper"):
+        assert word not in public
